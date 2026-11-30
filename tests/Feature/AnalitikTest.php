@@ -84,6 +84,57 @@ class AnalitikTest extends TestCase
         $this->assertSame('kuartal', $asal->viewData('tingkat'));
     }
 
+    public function test_halaman_per_fakta_terbuka_dan_hanya_untuk_admin(): void
+    {
+        foreach (['lamaran', 'kebutuhan', 'verifikasi'] as $f) {
+            $this->get("/admin/analitik/$f")->assertRedirect('/masuk');
+        }
+        $this->actingAs(Pengguna::where('email', 'dimas@mail.test')->firstOrFail());
+        $this->get('/admin/analitik/lamaran')->assertForbidden();
+
+        $this->actingAs($this->admin());
+        foreach (['lamaran', 'kebutuhan', 'verifikasi'] as $f) {
+            $this->get("/admin/analitik/$f")->assertOk()->assertSee('Rincian per');
+        }
+    }
+
+    public function test_drill_down_lokasi_menjumlah_ke_level_atas(): void
+    {
+        $this->actingAs($this->admin());
+
+        // Level pertama hierarki lokasi = provinsi; klik DKI Jakarta turun ke wilayah, lalu ke lokasi.
+        $provinsi = $this->get('/admin/analitik/lamaran?lihat=lokasi')->assertOk();
+        $this->assertSame('provinsi', $provinsi->viewData('level'));
+        $dki = collect($provinsi->viewData('rincian'))->firstWhere('nilai', 'DKI Jakarta');
+
+        $wilayah = $this->get('/admin/analitik/lamaran?lihat=lokasi&provinsi=DKI%20Jakarta');
+        $this->assertSame('wilayah', $wilayah->viewData('level'));
+        $this->assertEquals($dki->lamaran, collect($wilayah->viewData('rincian'))->sum('lamaran'));
+
+        $lokasi = $this->get('/admin/analitik/lamaran?lihat=lokasi&provinsi=DKI%20Jakarta&wilayah=Jakarta');
+        $this->assertSame('lokasi', $lokasi->viewData('level'));
+        $this->assertEquals($dki->lamaran, collect($lokasi->viewData('rincian'))->sum('lamaran'));
+
+        // Filter bulan langsung membuat hierarki waktu turun ke tanggal, bukan kembali ke tahun.
+        $this->assertSame('tanggal', $this->get('/admin/analitik/lamaran?lihat=waktu&bulan=3')->viewData('level'));
+    }
+
+    public function test_filter_per_fakta_sama_dengan_query_langsung(): void
+    {
+        $dw = DB::connection('dw');
+        $blk = (int) $dw->table('fakta_verifikasi as f')->join('dim_verifikator as v', 'v.verifikator_key', '=', 'f.verifikator_key')
+            ->where('v.instansi', 'BLK Surabaya')->sum('f.jumlah_verifikasi');
+
+        $this->actingAs($this->admin());
+        $res = $this->get('/admin/analitik/verifikasi?instansi=BLK%20Surabaya')->assertOk();
+        $this->assertEquals($blk, $res->viewData('total')->verifikasi);
+
+        // Nilai dan nama parameter di luar kubus diabaikan.
+        $asal = $this->get("/admin/analitik/lamaran?wilayah=' OR 1=1 --&urut=x&baris=x;drop&lihat=zz")->assertOk();
+        $this->assertSame([], $asal->viewData('filter'));
+        $this->assertSame('provinsi', $asal->viewData('level'));
+    }
+
     public function test_perlu_ditindak_dihitung_dari_warehouse(): void
     {
         $this->actingAs($this->admin());

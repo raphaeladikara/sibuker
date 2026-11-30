@@ -102,6 +102,10 @@ Route::prefix('verifikator')->name('verifikator.')->middleware(['auth', 'peran:v
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'peran:admin'])->group(function () {
     Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/analitik', [Admin\AnalitikController::class, 'index'])->name('analitik');
+    // Satu halaman jelajah (filter, drill-down, tabel silang) per tabel fakta sibuker_dw.
+    Route::get('/analitik/lamaran', [Admin\AnalitikFaktaController::class, 'lamaran'])->name('analitik.lamaran');
+    Route::get('/analitik/kebutuhan', [Admin\AnalitikFaktaController::class, 'kebutuhan'])->name('analitik.kebutuhan');
+    Route::get('/analitik/verifikasi', [Admin\AnalitikFaktaController::class, 'verifikasi'])->name('analitik.verifikasi');
     Route::resource('pengguna', Admin\PenggunaController::class)->except(['show'])->parameters(['pengguna' => 'pengguna']);
     Route::resource('verifikator', Admin\VerifikatorController::class)->except(['show'])->parameters(['verifikator' => 'verifikator']);
     Route::resource('perusahaan', Admin\PerusahaanController::class)->only(['index', 'edit', 'update'])->parameters(['perusahaan' => 'perusahaan']);

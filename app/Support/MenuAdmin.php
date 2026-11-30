@@ -10,7 +10,11 @@ class MenuAdmin
     {
         return [
             'Analitik' => [
-                ['admin.analitik', 'bi-bar-chart-line', 'Pasar kerja'],
+                ['admin.analitik', 'bi-bar-chart-line', 'Ringkasan'],
+                // Satu menu per tabel fakta sibuker_dw.
+                ['admin.analitik.lamaran', 'bi-send', 'Lamaran'],
+                ['admin.analitik.kebutuhan', 'bi-lightbulb', 'Kebutuhan keahlian'],
+                ['admin.analitik.verifikasi', 'bi-shield-check', 'Verifikasi'],
             ],
             'Kelola' => [
                 ['admin.dashboard', 'bi-grid', 'Ringkasan sistem'],

@@ -22,7 +22,9 @@ echo === [1/5] MySQL (port %MYSQL_PORT%) ===
 %MYSQLADMIN% ping >nul 2>nul
 if not errorlevel 1 goto :mysql_siap
 echo MySQL belum jalan, menyalakan...
-start "MySQL SIBUKER" /min "%LARAGON_MYSQL%\bin\mysqld.exe" --defaults-file="%LARAGON_MYSQL%\my.ini" --port=%MYSQL_PORT% --console
+rem Dijalankan tersembunyi di background, bukan di jendela console: dulu jendela "MySQL SIBUKER" yang ikut
+rem ditutup mematikan MySQL di tengah pemakaian. Log-nya sekarang ke file .err di folder data Laragon.
+powershell -NoProfile -Command "Start-Process -WindowStyle Hidden -FilePath '%LARAGON_MYSQL%\bin\mysqld.exe' -ArgumentList '--defaults-file=\"%LARAGON_MYSQL%\my.ini\"', '--port=%MYSQL_PORT%'"
 set /a tunggu=0
 :tunggu_mysql
 ping -n 2 127.0.0.1 >nul
