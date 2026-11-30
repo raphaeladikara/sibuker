@@ -1,0 +1,73 @@
+/* Kerangka sidebar untuk halaman kelola admin. Tampilannya sama dengan sidebar panel Analitik
+   (panel.css), tapi semua class berawalan ad- dan variabelnya --ad-*, supaya tidak bertabrakan
+   dengan sibuker.css yang tetap dipakai untuk isi halaman. */
+
+.ad-app {
+    --ad-line: #e6e9f0; --ad-text: #101828; --ad-muted: #5b6476; --ad-faint: #8790a2;
+    --ad-primary: #0a66c2; --ad-soft: #eaf2fc; --ad-surface-2: #f7f8fb;
+    --ad-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    --ad-ease: cubic-bezier(.23, 1, .32, 1);
+    display: grid; grid-template-columns: var(--ad-side-w, 256px) minmax(0, 1fr); min-height: 100dvh;
+    transition: grid-template-columns .22s var(--ad-ease);
+}
+.ad-app.ciut, .ciut-awal .ad-app { --ad-side-w: 76px; }
+
+.ad-side { background: #fff; border-right: 1px solid var(--ad-line); position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; padding: 22px 16px 16px; overflow: hidden; font-family: var(--ad-sans); font-size: 14px; line-height: 1.5; }
+.ad-brand { display: flex; align-items: center; gap: 11px; padding: 0 6px 18px; }
+.ad-logo { width: 36px; height: 36px; border-radius: 11px; background: var(--ad-soft); display: grid; place-items: center; flex: none; overflow: hidden; }
+.ad-logo img { width: 26px; height: 26px; object-fit: contain; }
+.ad-brand-t { min-width: 0; white-space: nowrap; }
+.ad-brand-t b { display: block; font-size: 15.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: var(--ad-text); }
+.ad-brand-t span { font-size: 12px; color: var(--ad-faint); font-weight: 500; }
+.ad-collapse { margin-left: auto; width: 30px; height: 30px; border: 0; background: transparent; border-radius: 8px; display: grid; place-items: center; color: var(--ad-faint); font-size: 16px; cursor: pointer; }
+.ad-collapse:hover { background: var(--ad-surface-2); color: var(--ad-text); }
+.ad-nav { flex: 1; overflow-y: auto; overflow-x: hidden; margin: 0 -6px; padding: 0 6px; display: flex; flex-direction: column; gap: 2px; }
+.ad-grp { height: 30px; margin-top: 12px; padding: 0 10px; display: flex; align-items: center; color: var(--ad-faint); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ad-grp:first-child { margin-top: 0; }
+.ad-item { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 8px 12px; border-radius: 10px; color: var(--ad-muted); font: 600 13.5px/1.3 var(--ad-sans); width: 100%; border: 0; background: transparent; text-align: left; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background .15s, color .15s; }
+.ad-item .bi { font-size: 17px; width: 18px; text-align: center; flex: none; }
+.ad-item:hover { background: var(--ad-surface-2); color: var(--ad-text); }
+.ad-item[aria-current=page] { background: var(--ad-soft); color: var(--ad-primary); }
+.ad-item:focus-visible, .ad-collapse:focus-visible { outline: 2px solid var(--ad-primary); outline-offset: 2px; }
+.ad-foot { border-top: 1px solid var(--ad-line); padding-top: 14px; margin-top: 10px; display: grid; gap: 6px; }
+.ad-me { display: flex; align-items: center; gap: 10px; padding: 2px 6px; }
+.ad-me-t { min-width: 0; }
+.ad-me-t b { display: block; font-size: 13px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ad-text); }
+.ad-me-t span { display: block; font-size: 12px; color: var(--ad-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; background: var(--ad-primary); flex: none; }
+
+.ad-app.ciut .ad-brand-t, .ad-app.ciut .ad-lbl, .ad-app.ciut .ad-grp span, .ad-app.ciut .ad-me-t,
+.ciut-awal .ad-brand-t, .ciut-awal .ad-lbl, .ciut-awal .ad-grp span, .ciut-awal .ad-me-t { display: none; }
+.ad-app.ciut .ad-grp, .ciut-awal .ad-grp { height: 12px; margin-top: 8px; }
+.ad-app.ciut .ad-item, .ciut-awal .ad-item { justify-content: center; padding: 0; }
+.ad-app.ciut .ad-brand, .ciut-awal .ad-brand { flex-direction: column; padding: 0 0 16px; }
+.ad-app.ciut .ad-me, .ciut-awal .ad-me { justify-content: center; padding: 0; }
+
+.ad-main { min-width: 0; container-type: inline-size; }
+.ad-main > .page { max-width: 1500px; margin-inline: 0; padding: 32px 32px 64px; animation: ad-muncul .3s var(--ad-ease) both; }
+@keyframes ad-muncul { from { opacity: 0; transform: translateY(6px); } }
+
+/* Breakpoint sibuker.css menghitung lebar layar, padahal sidebar memakan 256px. Aturan grid yang
+   sama diulang di sini menurut lebar area isi, supaya kolom menumpuk saat ruangnya benar-benar sempit. */
+@container (max-width: 960px) {
+    .cols-filter, .cols-side, .cols-left, .cols-3, .cols-half, .cols-periksa,
+    .fields-lebar, .fields-sempit, .baris-tahap, .baris-baru { grid-template-columns: minmax(0, 1fr); }
+    .cols-3 > .kiri { order: 0; }
+}
+@container (max-width: 640px) {
+    .strip { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Layar sempit: sidebar tetap berupa rel ikon supaya isi halaman punya ruang. */
+@media (max-width: 860px) {
+    .ad-app { --ad-side-w: 68px; }
+    .ad-brand-t, .ad-lbl, .ad-grp span, .ad-me-t, .ad-collapse { display: none; }
+    .ad-grp { height: 12px; margin-top: 8px; }
+    .ad-item { justify-content: center; padding: 0; }
+    .ad-brand { justify-content: center; padding: 0 0 16px; }
+    .ad-me { justify-content: center; padding: 0; }
+    .ad-main > .page { padding: 20px 16px 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ad-app, .ad-main > .page, .ad-item { animation: none !important; transition: none !important; }
+}

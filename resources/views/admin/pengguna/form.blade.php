@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.admin')
 
 @section('title', $item ? 'Ubah akun' : 'Tambah akun')
 
