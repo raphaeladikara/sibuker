@@ -29,8 +29,8 @@ echo   Pencari + verifikator  maya@praktisi.test
 echo   Administrator ........ admin@sibuker.test
 echo.
 
-start "" "%URL%"
-call php artisan serve --host=127.0.0.1 --port=%PORT%
+call scripts\jalankan.bat %PORT% "%URL%"
+if errorlevel 1 goto :gagal
 goto :eof
 
 :gagal

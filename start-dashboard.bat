@@ -46,8 +46,8 @@ echo   Buka %URL%   (tutup jendela ini untuk menghentikan server)
 echo   Masuk sebagai admin@sibuker.test, kata sandi: password
 echo.
 
-start "" "%URL%"
-call php artisan serve --host=127.0.0.1 --port=%PORT%
+call scripts\jalankan.bat %PORT% "%URL%"
+if errorlevel 1 goto :gagal
 goto :eof
 
 :gagal
