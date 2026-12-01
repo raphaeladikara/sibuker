@@ -6,6 +6,7 @@
 @php
     use App\Models\Pengguna;
     $maks = max(1, $peta->max(fn ($p) => max($p->diminta, $p->diklaim)));
+    $angka = fn ($n) => number_format($n, 0, ',', '.');
 @endphp
 <div class="page-head workspace-intro">
     <div>
@@ -16,11 +17,62 @@
 </div>
 
 <dl class="strip">
-    <div><dt>Akun</dt><dd>{{ $ringkasan['pengguna'] }}</dd></div>
-    <div><dt>Sertifikat di antrean</dt><dd @class(['perlu' => $ringkasan['antrean']])>{{ $ringkasan['antrean'] }}</dd></div>
-    <div><dt>Lowongan tayang</dt><dd>{{ $ringkasan['lowongan'] }}</dd></div>
-    <div><dt>Lamaran</dt><dd>{{ $ringkasan['lamaran'] }}</dd></div>
+    <div><dt>Akun</dt><dd>{{ $angka($ringkasan['pengguna']) }}</dd></div>
+    <div><dt>Sertifikat di antrean</dt><dd @class(['perlu' => $ringkasan['antrean']])>{{ $angka($ringkasan['antrean']) }}</dd></div>
+    <div><dt>Lowongan tayang</dt><dd>{{ $angka($ringkasan['lowongan']) }}</dd></div>
+    <div><dt>Lamaran</dt><dd>{{ $angka($ringkasan['lamaran']) }}</dd></div>
 </dl>
+
+@if ($sinkron)
+<div class="panel" style="margin-bottom:24px">
+    <div class="panel-head">
+        <div>
+            <h2>Sinkron dengan data warehouse</h2>
+            <p class="small muted" style="margin:4px 0 0">
+                Halaman Analitik membaca sibuker_dw, yang diisi job ETL per kuartal.
+                @if ($sinkron['sampai'])
+                    Periode terakhir yang dimuat berakhir {{ \Illuminate\Support\Carbon::parse($sinkron['sampai'])->translatedFormat('j F Y') }}
+                    ({{ $angka($sinkron['dw_lamaran']) }} lamaran).
+                @endif
+                @if ($sinkron['tertunda'] > 0)
+                    {{ $angka($sinkron['tertunda']) }} lamaran sesudahnya baru masuk ke Analitik setelah ETL periode berikutnya dijalankan.
+                @endif
+            </p>
+        </div>
+        <a href="{{ route('admin.analitik') }}">Buka analitik</a>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Kuartal {{ $sinkron['tahun'] }}</th>
+                    <th class="kanan">Lamaran di aplikasi</th><th class="kanan">Lamaran di warehouse</th>
+                    <th class="kanan">Verifikasi di aplikasi</th><th class="kanan">Verifikasi di warehouse</th>
+                    <th>Status ETL</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach ($sinkron['baris'] as $b)
+                <tr>
+                    <td class="utama">{{ $b->kuartal }}</td>
+                    <td class="kanan">{{ $angka($b->lamaran) }}</td>
+                    <td class="kanan">{{ $b->status === 'belum' ? '–' : $angka($b->dw_lamaran) }}</td>
+                    <td class="kanan">{{ $angka($b->verifikasi) }}</td>
+                    <td class="kanan">{{ $b->status === 'belum' ? '–' : $angka($b->dw_verifikasi) }}</td>
+                    <td>
+                        @switch($b->status)
+                            @case('cocok')<span class="pill t-green">Sudah dimuat, cocok</span>@break
+                            @case('belum')<span class="pill t-amber">Belum di-ETL</span>@break
+                            @default<span class="pill t-rose">Ada selisih</span>
+                        @endswitch
+                    </td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+@endif
 
 <div class="cols cols-side">
     <div class="panel">
@@ -47,9 +99,9 @@
                                 </span>
                             </div>
                         </td>
-                        <td class="kanan">{{ $p->diminta }}</td>
-                        <td class="kanan">{{ $p->diklaim }}</td>
-                        <td class="kanan">{{ $p->terverifikasi }}</td>
+                        <td class="kanan">{{ $angka($p->diminta) }}</td>
+                        <td class="kanan">{{ $angka($p->diklaim) }}</td>
+                        <td class="kanan">{{ $angka($p->terverifikasi) }}</td>
                     </tr>
                 @endforeach
                 </tbody>

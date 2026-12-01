@@ -36,7 +36,7 @@
 @endphp
 
 @section('subjudul')
-    Data warehouse sibuker_dw · hasil ETL Pentaho Januari sampai Juni 2026
+    Data warehouse sibuker_dw · hasil ETL Pentaho Januari sampai Juni 2026 · data sesudahnya menunggu ETL periode berikutnya
 @endsection
 
 @section('aksi-atas')
