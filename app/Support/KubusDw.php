@@ -61,7 +61,7 @@ class KubusDw
 
         'instansi' => ['Instansi', 'v.instansi', 'v', null, null],
         'verifikator' => ['Verifikator', 'v.nama', 'v', null, null],
-        'jabatan' => ['Jabatan', 'v.jabatan', 'v', null, null],
+        'jabatan' => ['Jabatan verifikator', 'v.jabatan', 'v', null, null],
         'jenis_bukti' => ['Jenis bukti', 'j.nama', 'j', null, null],
     ];
 
@@ -130,11 +130,11 @@ class KubusDw
                 'persen_wv' => ['% wajib terverifikasi', 'SUM(f.wajib_terverifikasi) / NULLIF(SUM(f.jumlah_kebutuhan), 0) * 100', 'persen'],
                 'bobot' => ['Rata-rata bobot', 'AVG(f.bobot)', 'desimal'],
                 'lowongan' => ['Lowongan', 'COUNT(DISTINCT f.lowongan_key)', 'angka'],
+                'skill_per_lowongan' => ['Rata-rata skill', 'SUM(f.jumlah_kebutuhan) / NULLIF(COUNT(DISTINCT f.lowongan_key), 0)', 'desimal'],
             ],
             'kpi' => [
                 ['kebutuhan', 'bi-list-check', 'info', 'SUM(jumlah_kebutuhan)'],
-                ['persen_wv', 'bi-shield-check', 'ok', 'SUM(wajib_terverifikasi) / SUM(jumlah_kebutuhan)', 'Wajib terverifikasi'],
-                ['bobot', 'bi-sliders', 'info', 'AVG(bobot) syarat keahlian'],
+                ['skill_per_lowongan', 'bi-list-ol', 'info', 'SUM(jumlah_kebutuhan) / COUNT(DISTINCT lowongan_key)', 'Rata-rata skill per lowongan'],
                 ['lowongan', 'bi-briefcase', 'info', 'Jumlah lowongan berbeda yang punya syarat ini'],
             ],
             'silang' => ['keahlian', 'bidang'],
@@ -149,14 +149,14 @@ class KubusDw
                 'verifikator' => ['Verifikator', 'bi-person-check', ['instansi', 'verifikator']],
                 'jenis_bukti' => ['Jenis bukti', 'bi-file-earmark-text', ['jenis_bukti']],
                 'waktu' => self::WAKTU,
-                'jabatan' => ['Jabatan', 'bi-person-badge', ['jabatan']],
-                'hari' => ['Hari', 'bi-calendar-week', ['hari']],
+                'jabatan' => ['Jabatan verifikator', 'bi-person-badge', ['jabatan']],
+                'hari' => ['Pengecekan harian', 'bi-calendar-week', ['hari']],
             ],
             'ukuran' => [
-                'verifikasi' => ['Keputusan', 'SUM(f.jumlah_verifikasi)', 'angka'],
-                'disetujui' => ['Disetujui', 'SUM(f.disetujui)', 'angka'],
+                'verifikasi' => ['Total pengecekan verifikasi', 'SUM(f.jumlah_verifikasi)', 'angka'],
+                'disetujui' => ['Verified', 'SUM(f.disetujui)', 'angka'],
                 'ditolak' => ['Ditolak', 'SUM(f.ditolak)', 'angka'],
-                'persen_setuju' => ['% disetujui', 'SUM(f.disetujui) / NULLIF(SUM(f.jumlah_verifikasi), 0) * 100', 'persen'],
+                'persen_setuju' => ['% verified', 'SUM(f.disetujui) / NULLIF(SUM(f.jumlah_verifikasi), 0) * 100', 'persen'],
                 'persen_tolak' => ['% ditolak', 'SUM(f.ditolak) / NULLIF(SUM(f.jumlah_verifikasi), 0) * 100', 'persen'],
                 'jam' => ['Rata-rata durasi', 'SUM(f.durasi_jam) / NULLIF(SUM(f.jumlah_verifikasi), 0)', 'jam'],
                 'jam_total' => ['Total jam', 'SUM(f.durasi_jam)', 'angka'],
@@ -164,7 +164,7 @@ class KubusDw
             'kpi' => [
                 ['verifikasi', 'bi-inbox', 'info', 'SUM(jumlah_verifikasi)'],
                 // Elemen kelima opsional: judul kartu KPI kalau berbeda dari nama ukurannya.
-                ['persen_setuju', 'bi-patch-check', 'ok', 'SUM(disetujui) / SUM(jumlah_verifikasi)', 'Disetujui'],
+                ['persen_setuju', 'bi-patch-check', 'ok', 'SUM(disetujui) / SUM(jumlah_verifikasi)', 'Verified'],
                 ['persen_tolak', 'bi-x-octagon', 'bad', 'SUM(ditolak) / SUM(jumlah_verifikasi)', 'Ditolak'],
                 ['jam', 'bi-hourglass-split', 'warn', 'SUM(durasi_jam) / SUM(jumlah_verifikasi)', 'Rata-rata lama verifikasi'],
             ],

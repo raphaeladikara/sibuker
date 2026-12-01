@@ -279,12 +279,12 @@
                             @php $off += $g['v'] / $kpi['verifikasi'] * $C; @endphp
                         @endforeach
                     </svg>
-                    <div class="mid"><div><b>{{ $angka($kpi['verifikasi']) }}</b><span>keputusan</span></div></div>
+                    <div class="mid"><div><b>{{ $angka($kpi['verifikasi']) }}</b><span>total pengecekan verifikasi</span></div></div>
                 </div>
                 <div class="dleg">
-                    <div style="--c: var(--setuju)">Disetujui <b>{{ $angka($kpi['setuju']) }}</b></div>
+                    <div style="--c: var(--setuju)">Verified <b>{{ $angka($kpi['setuju']) }}</b></div>
                     <div style="--c: var(--tolak)">Ditolak <b>{{ $angka($kpi['ditolak']) }}</b></div>
-                    <div class="tanpa-titik">Total keputusan <b>{{ $angka($kpi['verifikasi']) }}</b></div>
+                    <div class="tanpa-titik">Total pengecekan verifikasi <b>{{ $angka($kpi['verifikasi']) }}</b></div>
                 </div>
             </div>
             <hr class="pisah">

@@ -95,7 +95,7 @@
 @endif
 
 {{-- KPI --}}
-<section class="grid k4" aria-label="Ringkasan {{ $judul }}">
+<section class="grid {{ count($kubus['kpi']) === 3 ? 'k3' : 'k4' }}" aria-label="Ringkasan {{ $judul }}">
     @foreach ($kubus['kpi'] as $kp)
         @php [$k, $ikon, $nada] = $kp; @endphp
         <div class="card kpi">
