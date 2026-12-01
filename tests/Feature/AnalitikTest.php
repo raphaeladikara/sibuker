@@ -44,8 +44,10 @@ class AnalitikTest extends TestCase
     {
         $dw = DB::connection('dw');
         $total = (int) $dw->table('fakta_lamaran')->sum('jumlah_lamaran');
-        $q2 = (int) $dw->table('fakta_lamaran as f')->join('dim_waktu as w', 'w.waktu_key', '=', 'f.waktu_key')
-            ->where('w.kuartal', 'Q2')->sum('f.jumlah_lamaran');
+        $perKuartal = fn (string $k) => (int) $dw->table('fakta_lamaran as f')->join('dim_waktu as w', 'w.waktu_key', '=', 'f.waktu_key')
+            ->where('w.kuartal', $k)->sum('f.jumlah_lamaran');
+        $q1 = $perKuartal('Q1');
+        $q2 = $perKuartal('Q2');
 
         $this->actingAs($this->admin());
 
@@ -56,7 +58,7 @@ class AnalitikTest extends TestCase
         $slice = $this->get('/admin/analitik?kuartal=Q2')->assertOk();
         $this->assertSame($q2, $slice->viewData('kpi')['lamaran']);
         $this->assertSame('Q1', $slice->viewData('sebelum'));
-        $this->assertSame($total - $q2, $slice->viewData('kpiSebelum')['lamaran']);
+        $this->assertSame($q1, $slice->viewData('kpiSebelum')['lamaran']);
     }
 
     public function test_drill_down_bulan_menjumlah_ke_kuartal(): void
@@ -156,7 +158,7 @@ class AnalitikTest extends TestCase
     {
         $this->actingAs($this->admin());
 
-        $judul = collect($this->get('/admin/analitik')->assertOk()->viewData('perlu'))->pluck('judul');
+        $judul = collect($this->get('/admin/analitik?kuartal=Q2')->assertOk()->viewData('perlu'))->pluck('judul');
         // Kenaikan terbesar Q1 ke Q2 ada di Data Analyst untuk lowongan remote (75 menjadi 193).
         $this->assertContains('Data Analyst di Remote naik paling cepat', $judul);
         $this->assertContains('Verifikasi makin lambat', $judul);

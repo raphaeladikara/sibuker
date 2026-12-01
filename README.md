@@ -103,23 +103,19 @@ Operasi OLAP lewat klik dan query string:
 | Dice | pilih wilayah dan bidang, atau klik sel heatmap | `wilayah`, `bidang` |
 
 Kalau `sibuker_dw` belum ada, halaman menampilkan pesan dan test `AnalitikTest` dilewati.
-`database/dw/sibuker_dw.sql` adalah dump warehouse setelah dua batch ETL (Januari sampai Juni 2026),
+`database/dw/sibuker_dw.sql` adalah dump warehouse setelah ETL Januari sampai 30 November 2026,
 dipakai `start-dashboard.bat` untuk mengisi `sibuker_dw` di laptop yang belum menjalankan Pentaho.
 
-### Menyamakan data aplikasi dengan warehouse
-
-Warehouse diisi dari `sibuker_pt_sim` (simulasi UAS), bukan dari seed demo, jadi angka Ringkasan
-sistem dan Analitik baru cocok setelah `sibuker_pt` diisi dari sumber yang sama:
+### Alur data warehouse
 
 ```
-php database/sinkron/muat_data_operasional.php
+aplikasi -> sibuker_pt -> job ETL Pentaho -> sibuker_dw -> halaman Analitik
 ```
 
-Skrip ini menyalin `sibuker_pt_sim` (keadaan 30 Juni 2026) ke `sibuker_pt`, memasang akun demo,
-lalu menambah aktivitas Juli sampai November 2026 yang belum di-ETL. Hasilnya Q1 dan Q2 sama persis
-dengan warehouse, sedangkan Q3 dan Q4 hanya ada di aplikasi sampai job ETL periode itu dijalankan.
-Tabel "Sinkron dengan data warehouse" di Ringkasan sistem menampilkan perbandingan per kuartal.
-Butuh `sibuker_pt_sim` (`php UAS/03_simulasi/simulasi.php 2`). Semua sesi login dihapus.
+Job Pentaho (`UAS/04_pentaho/job_etl_sibuker.kjb`) membaca langsung dari `sibuker_pt`, database
+yang sama dengan yang dipakai aplikasi. Job dijalankan per periode dengan parameter `TGL_AWAL` dan
+`TGL_AKHIR`; dimensi diisi lebih dulu, lalu tiga tabel fakta. Tabel "Sinkron dengan data warehouse"
+di Ringkasan sistem menunjukkan kuartal mana yang belum di-ETL.
 
 ## Test
 
