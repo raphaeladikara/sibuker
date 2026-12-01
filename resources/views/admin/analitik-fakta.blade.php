@@ -119,7 +119,7 @@
             <h2>Rincian per {{ mb_strtolower($atr[$level][0]) }}</h2>
             <div class="sub">
                 @if ($berikut)
-                    Klik baris untuk drill-down ke {{ mb_strtolower($atr[$berikut][0]) }}. Klik jejak di bawah untuk roll-up.
+                    Klik baris untuk drill-down ke {{ mb_strtolower($atr[$berikut][0]) }}. Klik langkah di jalur atau tombol Drill-up untuk roll-up.
                 @else
                     Level paling rinci di hierarki ini. Klik baris untuk memfilter semua kartu ke nilai itu.
                 @endif
@@ -127,22 +127,88 @@
         </div>
     </div>
     <nav class="seg wrap" aria-label="Pilih hierarki">
-        @foreach ($kubus['hierarki'] as $h => [$hl, $hi])
-            <a href="{{ $url(['lihat' => $h, 'urut' => null]) }}#jelajah" @if ($lihat === $h) aria-current="true" @endif><i class="bi {{ $hi }}"></i>{{ $hl }}</a>
+        @foreach ($kubus['hierarki'] as $h => [$hl, $hi, $hlv])
+            @php $nDrill = count(array_intersect_key($filter, array_flip($hlv))); @endphp
+            <a href="{{ $url(['lihat' => $h, 'urut' => null]) }}#jelajah" @if ($lihat === $h) aria-current="true" @endif
+               title="{{ collect($hlv)->map(fn ($a) => $atr[$a][0])->implode(' → ') }}">
+                <i class="bi {{ $hi }}"></i>{{ $hl }}@if ($nDrill)<span class="hitung" title="{{ $nDrill }} level sudah di-drill">{{ $nDrill }}</span>@endif
+            </a>
         @endforeach
     </nav>
-    <nav class="jejak" aria-label="Posisi drill">
-        @php $hapusSemua = array_fill_keys($levels, null); @endphp
-        <a href="{{ $url($hapusSemua) }}#jelajah">Semua {{ mb_strtolower($hLihat[0]) }}</a>
-        @foreach ($levels as $i => $lv)
-            @if (isset($filter[$lv]))
-                <i class="bi bi-chevron-right"></i>
-                @php $dalam = array_fill_keys(array_slice($levels, $i + 1), null); @endphp
-                <a href="{{ $url($dalam) }}#jelajah" title="{{ $atr[$lv][0] }}">{{ $label($lv, $filter[$lv]) }}</a>
-            @endif
-        @endforeach
-        <span>· per {{ mb_strtolower($atr[$level][0]) }} · {{ count($rincian) }} baris</span>
-    </nav>
+
+    @php
+        $hapusSemua = array_fill_keys($levels, null);
+        $terdalam = null;
+        foreach ($levels as $i => $lv) {
+            if (isset($filter[$lv])) $terdalam = $i;
+        }
+        // Drill-up: lepas level terdalam yang sudah dipilih di hierarki ini.
+        $urlNaik = $terdalam !== null ? $url(array_fill_keys(array_slice($levels, $terdalam), null)) : null;
+        // Filter dari hierarki lain: cabang yang ikut memotong angka di tabel ini.
+        $cabang = array_diff_key($filter, array_flip($levels));
+    @endphp
+    <div class="drill-peta">
+        <ol class="langkah" aria-label="Posisi drill di hierarki {{ mb_strtolower($hLihat[0]) }}">
+            <li class="akar">
+                <a href="{{ $url($hapusSemua) }}#jelajah" title="Roll-up ke paling atas"><small>Mulai</small><b>Semua {{ mb_strtolower($hLihat[0]) }}</b></a>
+            </li>
+            @foreach ($levels as $i => $lv)
+                @if (isset($filter[$lv]))
+                    <li class="selesai">
+                        <a href="{{ $url(array_fill_keys(array_slice($levels, $i + 1), null)) }}#jelajah" title="Roll-up: kembali ke {{ $label($lv, $filter[$lv]) }}">
+                            <small>{{ $atr[$lv][0] }}</small><b>{{ $label($lv, $filter[$lv]) }}</b>
+                        </a>
+                    </li>
+                @elseif ($i === $posisi)
+                    <li class="kini" aria-current="step"><span><small>Sedang dilihat</small><b>per {{ mb_strtolower($atr[$lv][0]) }}</b></span></li>
+                @elseif ($i < $posisi)
+                    <li class="lewat"><span><small>{{ $atr[$lv][0] }}</small><b>semua</b></span></li>
+                @else
+                    <li class="nanti"><span><small>Berikutnya</small><b>{{ $atr[$lv][0] }}</b></span></li>
+                @endif
+            @endforeach
+        </ol>
+        <div class="drill-aksi">
+            <span class="faint">{{ count($rincian) }} baris</span>
+            <a class="btn-naik" href="{{ $urlNaik ?? '#jelajah' }}{{ $urlNaik ? '#jelajah' : '' }}" @unless ($urlNaik) aria-disabled="true" tabindex="-1" @endunless>
+                <i class="bi bi-arrow-up"></i>Drill-up
+            </a>
+        </div>
+    </div>
+    @if ($cabang)
+        <div class="cabang">
+            <span><i class="bi bi-diagram-3"></i>Cabang dari dimensi lain</span>
+            @foreach ($cabang as $a => $v)
+                <a class="chip" href="{{ $url([$a => null]) }}#jelajah" title="Lepas filter {{ $atr[$a][0] }}"><em>{{ $atr[$a][0] }}</em> {{ $label($a, $v) }} <i class="bi bi-x"></i></a>
+            @endforeach
+        </div>
+    @endif
+
+    <details class="peta-hierarki">
+        <summary><i class="bi bi-signpost-split"></i>Cara kerja drill-down dan percabangannya</summary>
+        <div class="peta-isi">
+            <p>
+                Tiap tab di atas adalah satu hierarki. Klik baris untuk turun satu level (drill-down), klik langkah
+                di jalur atau tombol Drill-up untuk naik lagi (roll-up). Level yang sudah dipilih tetap terbawa saat
+                pindah tab, jadi jalurnya bisa bercabang: misalnya turun di Waktu sampai Q2, lalu buka tab
+                {{ collect($kubus['hierarki'])->except('waktu')->first()[0] }}
+                untuk melihat rinciannya khusus Q2.
+            </p>
+            <ul>
+                @foreach ($kubus['hierarki'] as $h => [$hl, $hi, $hlv])
+                    <li @class(['ini' => $lihat === $h])>
+                        <b><i class="bi {{ $hi }}"></i>{{ $hl }}</b>
+                        <span>
+                            @foreach ($hlv as $a)
+                                <span @class(['lv', 'dipilih' => isset($filter[$a])])>{{ $atr[$a][0] }}@isset($filter[$a]): {{ $label($a, $filter[$a]) }}@endisset</span>
+                                @unless ($loop->last)<i class="bi bi-arrow-right"></i>@endunless
+                            @endforeach
+                        </span>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </details>
 
     @if (empty($rincian))
         <div class="kosong"><i class="bi bi-inbox"></i>Tidak ada data untuk filter ini.</div>
@@ -173,8 +239,13 @@
                         <tr @class(['dipilih' => $dipilih])>
                             <th scope="row">
                                 <a class="drill" href="{{ $tujuan }}#jelajah" title="{{ $dipilih ? 'Lepas filter' : ($berikut ? 'Drill-down ke ' . mb_strtolower($atr[$berikut][0]) : 'Filter ke nilai ini') }}">
-                                    {{ $r->label }}
-                                    <i class="bi {{ $dipilih ? 'bi-x' : ($berikut ? 'bi-arrow-down-right' : 'bi-funnel') }}"></i>
+                                    <span>{{ $r->label }}</span>
+                                    <span class="ke">
+                                        @if ($dipilih) Lepas <i class="bi bi-x"></i>
+                                        @elseif ($berikut) {{ $atr[$berikut][0] }} <i class="bi bi-chevron-right"></i>
+                                        @else Filter <i class="bi bi-funnel"></i>
+                                        @endif
+                                    </span>
                                 </a>
                             </th>
                             <td class="bar-c">
