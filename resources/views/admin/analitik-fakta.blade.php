@@ -112,75 +112,75 @@
     @endforeach
 </section>
 
-{{-- Jelajah: drill-down dan roll-up di satu hierarki --}}
+{{-- Jelajah: tabel pohon gaya JPivot. Tombol panah membuka level di bawah baris itu (drill-down),
+     klik lagi untuk menutup (roll-up). Baris anak dimuat dari ?anak=<level> (AnalitikFaktaController). --}}
+@php
+    // Level di atas akar yang sudah dipilih lewat filter: akar pohon dimulai di bawahnya.
+    $jalurAtas = array_intersect_key($filter, array_flip(array_slice($levels, 0, $posisi + 1)));
+@endphp
 <div class="card" id="jelajah">
     <div class="card-h">
         <div>
-            <h2>Rincian per {{ mb_strtolower($atr[$level][0]) }}</h2>
+            <h2>Rincian {{ mb_strtolower($hLihat[0]) }}</h2>
             <div class="sub">
                 @if ($berikut)
-                    Klik baris untuk drill-down ke {{ mb_strtolower($atr[$berikut][0]) }}. Klik langkah di jalur atau tombol Drill-up untuk roll-up.
+                    Klik tanda panah di depan nama untuk membuka {{ collect(array_slice($levels, $posisi + 1))->map(fn ($a) => mb_strtolower($atr[$a][0]))->implode(', lalu ') }} di bawahnya. Klik lagi untuk menutup.
                 @else
-                    Level paling rinci di hierarki ini. Klik baris untuk memfilter semua kartu ke nilai itu.
+                    Level paling rinci di hierarki ini.
                 @endif
             </div>
         </div>
+        <span class="sp"></span>
+        @if ($berikut && $rincian)
+            <div class="pohon-aksi">
+                <button type="button" class="ghost" data-pohon="buka" title="Buka satu level lagi di semua baris yang tampil"><i class="bi bi-arrows-expand"></i>Buka satu level</button>
+                <button type="button" class="ghost" data-pohon="tutup" title="Tutup semua kembali ke level teratas"><i class="bi bi-arrows-collapse"></i>Tutup semua</button>
+            </div>
+        @endif
     </div>
     <nav class="seg wrap" aria-label="Pilih hierarki">
         @foreach ($kubus['hierarki'] as $h => [$hl, $hi, $hlv])
-            @php $nDrill = count(array_intersect_key($filter, array_flip($hlv))); @endphp
             <a href="{{ $url(['lihat' => $h, 'urut' => null]) }}#jelajah" @if ($lihat === $h) aria-current="true" @endif
-               title="{{ collect($hlv)->map(fn ($a) => $atr[$a][0])->implode(' → ') }}">
-                <i class="bi {{ $hi }}"></i>{{ $hl }}@if ($nDrill)<span class="hitung" title="{{ $nDrill }} level sudah di-drill">{{ $nDrill }}</span>@endif
-            </a>
+               title="{{ collect($hlv)->map(fn ($a) => $atr[$a][0])->implode(' → ') }}"><i class="bi {{ $hi }}"></i>{{ $hl }}</a>
         @endforeach
     </nav>
-
-    @php
-        $hapusSemua = array_fill_keys($levels, null);
-        $terdalam = null;
-        foreach ($levels as $i => $lv) {
-            if (isset($filter[$lv])) $terdalam = $i;
-        }
-        // Drill-up: lepas level terdalam yang sudah dipilih di hierarki ini.
-        $urlNaik = $terdalam !== null ? $url(array_fill_keys(array_slice($levels, $terdalam), null)) : null;
-        // Filter dari hierarki lain: cabang yang ikut memotong angka di tabel ini.
-        $cabang = array_diff_key($filter, array_flip($levels));
-    @endphp
-    <div class="drill-peta">
-        <ol class="langkah" aria-label="Posisi drill di hierarki {{ mb_strtolower($hLihat[0]) }}">
-            <li class="akar">
-                <a href="{{ $url($hapusSemua) }}#jelajah" title="Roll-up ke paling atas"><small>Mulai</small><b>Semua {{ mb_strtolower($hLihat[0]) }}</b></a>
-            </li>
-            @foreach ($levels as $i => $lv)
-                @if (isset($filter[$lv]))
-                    <li class="selesai">
-                        <a href="{{ $url(array_fill_keys(array_slice($levels, $i + 1), null)) }}#jelajah" title="Roll-up: kembali ke {{ $label($lv, $filter[$lv]) }}">
-                            <small>{{ $atr[$lv][0] }}</small><b>{{ $label($lv, $filter[$lv]) }}</b>
-                        </a>
-                    </li>
-                @elseif ($i === $posisi)
-                    <li class="kini" aria-current="step"><span><small>Sedang dilihat</small><b>per {{ mb_strtolower($atr[$lv][0]) }}</b></span></li>
-                @elseif ($i < $posisi)
-                    <li class="lewat"><span><small>{{ $atr[$lv][0] }}</small><b>semua</b></span></li>
-                @else
-                    <li class="nanti"><span><small>Berikutnya</small><b>{{ $atr[$lv][0] }}</b></span></li>
-                @endif
-            @endforeach
-        </ol>
-        <div class="drill-aksi">
-            <span class="faint">{{ count($rincian) }} baris</span>
-            <a class="btn-naik" href="{{ $urlNaik ?? '#jelajah' }}{{ $urlNaik ? '#jelajah' : '' }}" @unless ($urlNaik) aria-disabled="true" tabindex="-1" @endunless>
-                <i class="bi bi-arrow-up"></i>Drill-up
-            </a>
-        </div>
-    </div>
-    @if ($cabang)
+    @if ($jalurAtas)
         <div class="cabang">
-            <span><i class="bi bi-diagram-3"></i>Cabang dari dimensi lain</span>
-            @foreach ($cabang as $a => $v)
-                <a class="chip" href="{{ $url([$a => null]) }}#jelajah" title="Lepas filter {{ $atr[$a][0] }}"><em>{{ $atr[$a][0] }}</em> {{ $label($a, $v) }} <i class="bi bi-x"></i></a>
+            <span><i class="bi bi-diagram-3"></i>Dimulai dari</span>
+            @foreach ($jalurAtas as $a => $v)
+                <a class="chip" href="{{ $url(array_fill_keys(array_slice($levels, array_search($a, $levels, true)), null)) }}#jelajah" title="Naik lagi ke atas {{ $label($a, $v) }}"><em>{{ $atr[$a][0] }}</em> {{ $label($a, $v) }} <i class="bi bi-x"></i></a>
             @endforeach
+        </div>
+    @endif
+
+    @if (empty($rincian))
+        <div class="kosong"><i class="bi bi-inbox"></i>Tidak ada data untuk filter ini.</div>
+    @else
+        @php $patokan = $urutRincian === 'nama' ? $utama : $urutRincian; @endphp
+        <div class="tbl-wrap">
+            <table class="tbl jelajah" data-pohon-tabel>
+                <thead>
+                    <tr>
+                        <th><a class="urut" href="{{ $url(['urut' => 'nama']) }}#jelajah" @if ($urutRincian === 'nama') aria-current="true" @endif>{{ collect(array_slice($levels, $posisi))->map(fn ($a) => $atr[$a][0])->implode(' › ') }}</a></th>
+                        <th class="bar-h">{{ $uk[$patokan][0] }}@if ($bisaJumlah($patokan)) <span class="faint">· porsi dari induk</span>@endif</th>
+                        @foreach ($uk as $k => [$ul])
+                            <th class="r"><a class="urut" href="{{ $url(['urut' => $k]) }}#jelajah" @if ($urutRincian === $k) aria-current="true" @endif title="Urutkan menurut {{ mb_strtolower($ul) }}">{{ $ul }}</a></th>
+                        @endforeach
+                    </tr>
+                </thead>
+                <tbody>
+                    @include('admin.partials.baris-pohon', ['induk' => $total])
+                </tbody>
+                @if (count($rincian) > 1)
+                    <tfoot>
+                        <tr>
+                            <th scope="row">Total</th>
+                            <td></td>
+                            @foreach ($uk as $k => $_)<td class="r">{{ $fmt($total->{$k}, $k) }}</td>@endforeach
+                        </tr>
+                    </tfoot>
+                @endif
+            </table>
         </div>
     @endif
 
@@ -188,11 +188,10 @@
         <summary><i class="bi bi-signpost-split"></i>Cara kerja drill-down dan percabangannya</summary>
         <div class="peta-isi">
             <p>
-                Tiap tab di atas adalah satu hierarki. Klik baris untuk turun satu level (drill-down), klik langkah
-                di jalur atau tombol Drill-up untuk naik lagi (roll-up). Level yang sudah dipilih tetap terbawa saat
-                pindah tab, jadi jalurnya bisa bercabang: misalnya turun di Waktu sampai Q2, lalu buka tab
-                {{ collect($kubus['hierarki'])->except('waktu')->first()[0] }}
-                untuk melihat rinciannya khusus Q2.
+                Tiap tab di atas adalah satu hierarki. Tanda panah di depan nama membuka level di bawahnya tepat di bawah
+                baris itu (drill-down), dan klik lagi menutupnya (roll-up). Ikon corong di ujung baris memfilter semua kartu
+                ke nilai itu. Filter tetap terbawa saat pindah tab, jadi jalurnya bisa bercabang: misalnya filter Q2 di
+                tab Waktu, lalu buka tab {{ collect($kubus['hierarki'])->except('waktu')->first()[0] }} untuk melihat rinciannya khusus Q2.
             </p>
             <ul>
                 @foreach ($kubus['hierarki'] as $h => [$hl, $hi, $hlv])
@@ -209,67 +208,6 @@
             </ul>
         </div>
     </details>
-
-    @if (empty($rincian))
-        <div class="kosong"><i class="bi bi-inbox"></i>Tidak ada data untuk filter ini.</div>
-    @else
-        @php
-            $patokan = $urutRincian === 'nama' ? $utama : $urutRincian;
-            $maks = max(1, collect($rincian)->max(fn ($r) => (float) $r->{$patokan}));
-            $jumlahUtama = $bisaJumlah($patokan) ? max(1, (float) $total->{$patokan}) : null;
-        @endphp
-        <div class="tbl-wrap">
-            <table class="tbl jelajah">
-                <thead>
-                    <tr>
-                        <th><a class="urut" href="{{ $url(['urut' => 'nama']) }}#jelajah" @if ($urutRincian === 'nama') aria-current="true" @endif>{{ $atr[$level][0] }}</a></th>
-                        <th class="bar-h">{{ $uk[$patokan][0] }}@if ($jumlahUtama) <span class="faint">· porsi</span>@endif</th>
-                        @foreach ($uk as $k => [$ul])
-                            <th class="r"><a class="urut" href="{{ $url(['urut' => $k]) }}#jelajah" @if ($urutRincian === $k) aria-current="true" @endif title="Urutkan menurut {{ mb_strtolower($ul) }}">{{ $ul }}</a></th>
-                        @endforeach
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($rincian as $r)
-                        @php
-                            $dipilih = isset($filter[$level]) && $filter[$level] === (string) $r->nilai;
-                            $tujuan = $dipilih ? $url([$level => null]) : $url([$level => $r->nilai]);
-                            $nilaiPatokan = (float) $r->{$patokan};
-                        @endphp
-                        <tr @class(['dipilih' => $dipilih])>
-                            <th scope="row">
-                                <a class="drill" href="{{ $tujuan }}#jelajah" title="{{ $dipilih ? 'Lepas filter' : ($berikut ? 'Drill-down ke ' . mb_strtolower($atr[$berikut][0]) : 'Filter ke nilai ini') }}">
-                                    <span>{{ $r->label }}</span>
-                                    <span class="ke">
-                                        @if ($dipilih) Lepas <i class="bi bi-x"></i>
-                                        @elseif ($berikut) {{ $atr[$berikut][0] }} <i class="bi bi-chevron-right"></i>
-                                        @else Filter <i class="bi bi-funnel"></i>
-                                        @endif
-                                    </span>
-                                </a>
-                            </th>
-                            <td class="bar-c">
-                                <span class="meter"><i style="width: {{ $nilaiPatokan / $maks * 100 }}%"></i></span>
-                                @if ($jumlahUtama)<small>{{ number_format($nilaiPatokan / $jumlahUtama * 100, 1, ',', '.') }}%</small>@endif
-                            </td>
-                            @foreach ($uk as $k => $_)
-                                <td class="r">{{ $fmt($r->{$k}, $k) }}</td>
-                            @endforeach
-                        </tr>
-                    @endforeach
-                </tbody>
-                @if (count($rincian) > 1)
-                    <tfoot>
-                        <tr>
-                            <th scope="row">Total</th>
-                            <td></td>
-                            @foreach ($uk as $k => $_)<td class="r">{{ $fmt($total->{$k}, $k) }}</td>@endforeach
-                        </tr>
-                    </tfoot>
-                @endif
-            </table>
-        </div>
-    @endif
 </div>
 
 <section class="grid g-21 rata-atas">

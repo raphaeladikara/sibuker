@@ -57,6 +57,20 @@ class AnalitikFaktaController extends Controller
             }
         }
 
+        $ukuran = $kubus['ukuran'];
+        $hierarki = $kubus['hierarki'];
+        $lihat = array_key_exists((string) $request->query('lihat'), $hierarki) ? $request->query('lihat') : array_key_first($hierarki);
+        $urut = array_key_exists((string) $request->query('urut'), $ukuran) || $request->query('urut') === 'nama'
+            ? $request->query('urut') : null;
+        $urutRincian = $urut ?? (in_array($lihat, KubusDw::URUT_ALAMI, true) ? 'nama' : $kubus['utama']);
+
+        // Tabel pohon: anak satu baris dimuat terpisah. anak=<level> dengan filter jalur induknya
+        // (misalnya provinsi=DKI Jakarta&anak=wilayah) mengembalikan baris-baris <tr> saja.
+        $anak = $request->query('anak');
+        if (is_string($anak) && in_array($anak, $hierarki[$lihat][2], true)) {
+            return $this->barisPohon($request, $kubus, $filter, $lihat, $anak, $urutRincian);
+        }
+
         // Pilihan tiap dropdown mengikuti filter lain, jadi pilihan yang tersisa selalu ada datanya.
         $pilihan = [];
         foreach ($kubus['atribut'] as $a) {
@@ -67,12 +81,6 @@ class AnalitikFaktaController extends Controller
             }
         }
 
-        $ukuran = $kubus['ukuran'];
-        $hierarki = $kubus['hierarki'];
-
-        $lihat = array_key_exists((string) $request->query('lihat'), $hierarki) ? $request->query('lihat') : array_key_first($hierarki);
-        $urut = array_key_exists((string) $request->query('urut'), $ukuran) || $request->query('urut') === 'nama'
-            ? $request->query('urut') : null;
         $atributKolom = array_values(array_diff($kubus['atribut'], KubusDw::BUKAN_KOLOM));
         $baris = in_array($request->query('baris'), $kubus['atribut'], true) ? $request->query('baris') : $kubus['silang'][0];
         $kolom = in_array($request->query('kolom'), $atributKolom, true) ? $request->query('kolom') : $kubus['silang'][1];
@@ -88,7 +96,6 @@ class AnalitikFaktaController extends Controller
             }
         }
         $level = $levelHierarki[min($terdalam + 1, count($levelHierarki) - 1)];
-        $urutRincian = $urut ?? (in_array($lihat, KubusDw::URUT_ALAMI, true) ? 'nama' : $kubus['utama']);
 
         // Tren waktu: per bulan, atau per tanggal kalau bulan sudah dipilih.
         $levelTren = isset($filter['bulan']) ? 'tanggal' : 'bulan';
@@ -123,6 +130,28 @@ class AnalitikFaktaController extends Controller
             'atributKolom' => $atributKolom,
             'ukuranSilang' => $ukuranSilang,
             'silang' => $this->silang($kubus, $filter, $baris, $kolom, $ukuranSilang),
+        ]);
+    }
+
+    /**
+     * Baris anak untuk tabel pohon: agregat di level $anak dengan filter jalur induk.
+     * Porsi dihitung terhadap induknya, jadi angka anak selalu menjumlah ke baris induk.
+     */
+    private function barisPohon(Request $request, array $kubus, array $filter, string $lihat, string $anak, string $urut)
+    {
+        $state = $filter + array_filter([
+            'lihat' => $request->has('lihat') ? $lihat : null,
+            'urut' => $request->query('urut') === $urut ? $urut : null,
+        ]);
+
+        return view('admin.partials.baris-pohon', [
+            'kubus' => $kubus,
+            'state' => $state,
+            'lihat' => $lihat,
+            'level' => $anak,
+            'rincian' => $this->agregat($kubus, $filter, $anak, $urut),
+            'induk' => $this->agregat($kubus, $filter),
+            'urutRincian' => $urut,
         ]);
     }
 

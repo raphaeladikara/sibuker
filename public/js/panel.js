@@ -119,6 +119,74 @@ document.addEventListener('DOMContentLoaded', () => {
 
     addEventListener('popstate', () => buka(new URL(location.href), { dorong: false }));
 
+    // ---- Tabel pohon (drill-down di tempat) ---------------------------------------------------
+    // Tombol panah memuat baris anak (?anak=<level>) dan menyisipkannya tepat di bawah induknya.
+    // Klik lagi menghapus semua keturunannya (roll-up). Hasil fetch disimpan supaya buka ulang instan.
+    const simpanan = new Map();
+    const dalam = (tr) => Number(tr.dataset.d);
+    const keturunan = (tr) => {
+        const hasil = [];
+        for (let n = tr.nextElementSibling; n && dalam(n) > dalam(tr); n = n.nextElementSibling) hasil.push(n);
+        return hasil;
+    };
+    const tutupBaris = (tr) => {
+        keturunan(tr).forEach((n) => n.remove());
+        tr.querySelector('button.tog')?.setAttribute('aria-expanded', 'false');
+        tr.classList.remove('terbuka');
+    };
+    const bukaBaris = async (tr) => {
+        const b = tr.querySelector('button.tog');
+        if (!b || b.getAttribute('aria-expanded') === 'true' || b.getAttribute('aria-busy') === 'true') return;
+        const url = b.dataset.anak;
+        let isi = simpanan.get(url);
+        if (!isi) {
+            b.setAttribute('aria-busy', 'true');
+            try {
+                const r = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+                if (!r.ok || !bolehAjax(new URL(r.url))) throw new Error('gagal');
+                isi = await r.text();
+                simpanan.set(url, isi);
+            } catch {
+                // Sesi habis atau server bermasalah: muat penuh supaya pengguna melihat sebabnya.
+                location.href = url.replace(/([?&])anak=[^&]*&?/, '$1').replace(/[?&]$/, '');
+                return;
+            } finally {
+                b.removeAttribute('aria-busy');
+            }
+        }
+        if (!tr.isConnected) return;
+        const wadah = document.createElement('tbody');
+        wadah.innerHTML = isi;
+        const baris = [...wadah.children];
+        baris.forEach((n) => n.classList.add('baru'));
+        tr.after(...baris);
+        b.setAttribute('aria-expanded', 'true');
+        tr.classList.add('terbuka');
+    };
+    document.addEventListener('click', (e) => {
+        const tog = e.target.closest('button.tog');
+        if (tog) {
+            const tr = tog.closest('tr');
+            tog.getAttribute('aria-expanded') === 'true' ? tutupBaris(tr) : bukaBaris(tr);
+            return;
+        }
+        const aksi = e.target.closest('[data-pohon]');
+        const tabel = aksi && document.querySelector('[data-pohon-tabel]');
+        if (!tabel) return;
+        const semua = [...tabel.querySelectorAll('tbody tr.pohon')];
+        if (aksi.dataset.pohon === 'tutup') {
+            semua.filter((tr) => dalam(tr) === dalam(semua[0]) && tr.classList.contains('terbuka')).forEach(tutupBaris);
+        } else {
+            // Buka satu level: semua baris tertutup di level paling dangkal yang masih bisa dibuka.
+            // Tombol dikunci sampai semuanya termuat, supaya klik berikutnya turun ke level sesudahnya.
+            const tertutup = semua.filter((tr) => tr.querySelector('button.tog[aria-expanded=false]'));
+            if (!tertutup.length || aksi.disabled) return;
+            const min = Math.min(...tertutup.map(dalam));
+            aksi.disabled = true;
+            Promise.all(tertutup.filter((tr) => dalam(tr) === min).map(bukaBaris)).finally(() => { aksi.disabled = false; });
+        }
+    });
+
     // ---- Tooltip ---------------------------------------------------------------------------
     // Satu tooltip dipakai bersama. Baris pertama data-tip jadi judul, sisanya keterangan.
     // Pakai delegasi supaya tetap jalan setelah konten diganti.

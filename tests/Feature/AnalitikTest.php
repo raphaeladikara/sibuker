@@ -94,7 +94,7 @@ class AnalitikTest extends TestCase
 
         $this->actingAs($this->admin());
         foreach (['lamaran', 'kebutuhan', 'verifikasi'] as $f) {
-            $this->get("/admin/analitik/$f")->assertOk()->assertSee('Rincian per');
+            $this->get("/admin/analitik/$f")->assertOk()->assertSee('data-pohon-tabel', false);
         }
     }
 
@@ -117,6 +117,23 @@ class AnalitikTest extends TestCase
 
         // Filter bulan langsung membuat hierarki waktu turun ke tanggal, bukan kembali ke tahun.
         $this->assertSame('tanggal', $this->get('/admin/analitik/lamaran?lihat=waktu&bulan=3')->viewData('level'));
+    }
+
+    public function test_baris_anak_pohon_menjumlah_ke_induk(): void
+    {
+        $this->actingAs($this->admin());
+
+        $dki = collect($this->get('/admin/analitik/lamaran?lihat=lokasi')->viewData('rincian'))->firstWhere('nilai', 'DKI Jakarta');
+
+        // Tombol panah DKI Jakarta memuat wilayah di bawahnya sebagai potongan <tr>, bukan halaman penuh.
+        $anak = $this->get('/admin/analitik/lamaran?lihat=lokasi&provinsi=DKI%20Jakarta&anak=wilayah')->assertOk();
+        $this->assertSame('wilayah', $anak->viewData('level'));
+        $this->assertEquals($dki->lamaran, collect($anak->viewData('rincian'))->sum('lamaran'));
+        $this->assertStringStartsNotWith('<!DOCTYPE', ltrim($anak->getContent()));
+        $anak->assertSee('data-d="1"', false)->assertSee('anak=lokasi', false);
+
+        // Level di luar hierarki yang dilihat diabaikan, jadi kembali ke halaman penuh.
+        $this->get('/admin/analitik/lamaran?lihat=lokasi&anak=keahlian')->assertOk()->assertSee('<!DOCTYPE', false);
     }
 
     public function test_filter_per_fakta_sama_dengan_query_langsung(): void
