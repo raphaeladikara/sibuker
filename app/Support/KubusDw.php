@@ -102,7 +102,7 @@ class KubusDw
             'kpi' => [
                 ['lamaran', 'bi-send', 'info', 'SUM(jumlah_lamaran)'],
                 ['persen_diterima', 'bi-person-check', 'ok', 'SUM(diterima) / SUM(jumlah_lamaran)', 'Diterima'],
-                ['skor', 'bi-bullseye', 'info', 'AVG(skor_kecocokan), skala 0 sampai 100', 'Rata-rata skor kecocokan'],
+                ['skor', 'bi-bullseye', 'info', 'AVG(skor_kecocokan), skala 0 sampai 100', 'Rata-rata skor kecocokan', '/100'],
                 ['pelamar', 'bi-people', 'info', 'Jumlah pencari kerja berbeda yang melamar'],
             ],
             'silang' => ['bidang', 'wilayah'],
@@ -134,7 +134,7 @@ class KubusDw
             ],
             'kpi' => [
                 ['kebutuhan', 'bi-list-check', 'info', 'SUM(jumlah_kebutuhan)'],
-                ['skill_per_lowongan', 'bi-list-ol', 'info', 'SUM(jumlah_kebutuhan) / COUNT(DISTINCT lowongan_key)', 'Rata-rata skill per lowongan'],
+                ['skill_per_lowongan', 'bi-list-ol', 'info', 'SUM(jumlah_kebutuhan) / COUNT(DISTINCT lowongan_key)', 'Rata-rata skill per lowongan', 'skill'],
                 ['lowongan', 'bi-briefcase', 'info', 'Jumlah lowongan berbeda yang punya syarat ini'],
             ],
             'silang' => ['keahlian', 'bidang'],
@@ -164,6 +164,7 @@ class KubusDw
             'kpi' => [
                 ['verifikasi', 'bi-inbox', 'info', 'SUM(jumlah_verifikasi)'],
                 // Elemen kelima opsional: judul kartu KPI kalau berbeda dari nama ukurannya.
+                // Elemen keenam opsional: satuan kecil di sebelah angka.
                 ['persen_setuju', 'bi-patch-check', 'ok', 'SUM(disetujui) / SUM(jumlah_verifikasi)', 'Verified'],
                 ['persen_tolak', 'bi-x-octagon', 'bad', 'SUM(ditolak) / SUM(jumlah_verifikasi)', 'Ditolak'],
                 ['jam', 'bi-hourglass-split', 'warn', 'SUM(durasi_jam) / SUM(jumlah_verifikasi)', 'Rata-rata lama verifikasi'],

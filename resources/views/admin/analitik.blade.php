@@ -98,8 +98,7 @@
             @if ($p)<span class="tren {{ $p[1] }}">{{ $p[0] }}</span>@endif
         </div>
         <div class="kpi-f">
-            <span class="meter"><i style="width: {{ $kpi['persen_diterima'] ?? 0 }}%"></i></span>
-            <span>{{ $angka($kpi['diterima']) }} dari {{ $angka($kpi['lamaran']) }} lamaran</span>
+            <span class="meter" title="{{ $angka($kpi['diterima']) }} dari {{ $angka($kpi['lamaran']) }} lamaran"><i style="width: {{ $kpi['persen_diterima'] ?? 0 }}%"></i></span>
         </div>
     </div>
 
@@ -112,8 +111,7 @@
             @if ($p)<span class="tren {{ $p[1] }}">{{ $p[0] }}</span>@endif
         </div>
         <div class="kpi-f">
-            <span class="meter"><i style="width: {{ $kpi['persen_setuju'] ?? 0 }}%"></i></span>
-            <span>{{ $angka($kpi['setuju']) }} dari {{ $angka($kpi['verifikasi']) }} keputusan</span>
+            <span class="meter" title="{{ $angka($kpi['setuju']) }} dari {{ $angka($kpi['verifikasi']) }} pengecekan"><i style="width: {{ $kpi['persen_setuju'] ?? 0 }}%"></i></span>
         </div>
     </div>
 
@@ -125,10 +123,14 @@
             <b>{{ $angka($kpi['jam'], 1) }}<small>jam</small></b>
             @if ($p)<span class="tren {{ $p[1] }}">{{ $p[0] }}</span>@endif
         </div>
+        @php $maksJam = max(1e-9, collect($jamBulanan)->max('jam')); @endphp
+        <div class="kpi-f">
+            <span class="mini" aria-hidden="true">@foreach ($jamBulanan as $m)<i style="height: {{ max(8, $m->jam / $maksJam * 100) }}%"></i>@endforeach</span>
+        </div>
     </div>
 </section>
 
-<section class="grid g-21 rata-atas">
+<section class="grid g-21">
     {{-- Tren lamaran: drill-down dan roll-up pada hierarki dim_waktu --}}
     <div class="card" id="kartu-tren">
         <div class="card-h">
@@ -189,7 +191,7 @@
     </div>
 
     {{-- Temuan yang dihitung dari warehouse --}}
-    <div class="card" id="kartu-perlu">
+    <div class="card isi-penuh" id="kartu-perlu">
         <div class="card-h">
             <div>
                 <h2>Perlu perhatian</h2>
@@ -211,7 +213,7 @@
     </div>
 </section>
 
-<section class="grid g-21 rata-atas">
+<section class="grid g-21">
     {{-- Heatmap bidang x wilayah: klik sel untuk dice --}}
     <div class="card" id="kartu-silang">
         <div class="card-h">
@@ -310,7 +312,7 @@
     </div>
 </section>
 
-<section class="grid g-2 rata-atas">
+<section class="grid g-2">
     <div class="card" id="kartu-instansi">
         <div class="card-h">
             <div>

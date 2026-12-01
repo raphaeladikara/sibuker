@@ -60,6 +60,7 @@ class AnalitikController extends Controller
             'kpiSebelum' => $kpiSebelum,
             'tren' => $this->tren($filter, $tingkat),
             'bulanan' => $this->tren($filter, 'bulan'),
+            'jamBulanan' => $this->jamBulanan($filter),
             'silang' => $this->silang($filter),
             'verifikasi' => $this->verifikasi($filter),
             'instansi' => $this->instansi($filter),
@@ -236,6 +237,14 @@ class AnalitikController extends Controller
 
         return $q->selectRaw('SUM(f.jumlah_lamaran) AS n, SUM(f.diterima) AS diterima')
             ->orderBy('kunci')->get()->all();
+    }
+
+    /** Rata-rata lama verifikasi per bulan, untuk grafik kecil di kartu KPI. */
+    private function jamBulanan(array $filter): array
+    {
+        return $this->verifikasiQuery($filter)
+            ->selectRaw('w.bulan AS kunci, SUM(f.durasi_jam) / NULLIF(SUM(f.jumlah_verifikasi), 0) AS jam')
+            ->groupBy('w.bulan')->orderBy('kunci')->get()->all();
     }
 
     private function silang(array $filter): array

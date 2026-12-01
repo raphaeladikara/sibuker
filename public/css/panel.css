@@ -166,6 +166,9 @@ a.kolom:hover::after { background: rgba(16, 24, 40, .03); }
 
 /* Daftar "Perlu ditindak" */
 .list { display: grid; }
+/* Kartu yang isinya dibagi rata mengisi tinggi baris, supaya tidak ada ruang kosong di bawah. */
+.isi-penuh { display: flex; flex-direction: column; }
+.isi-penuh > .list { flex: 1; grid-auto-rows: 1fr; }
 .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--text); }
 .row:first-child { border-top: 0; padding-top: 2px; }
 .row .t { min-width: 0; flex: 1; }
@@ -322,6 +325,15 @@ tr.pohon.baru > * { animation: muncul .22s var(--ease); }
 .kosong-sel { color: var(--faint); box-shadow: none; }
 .batang.rapat .kolom .track { width: min(14px, 70%); }
 
+/* Layar lebar: grafik kecil KPI pindah ke kanan angka supaya kartu tidak kosong di sisi kanan. */
+@media (min-width: 1500px) {
+    .kpi { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "h f" "v f"; column-gap: 16px; }
+    .kpi-h { grid-area: h; }
+    .kpi-v { grid-area: v; }
+    .kpi-f { grid-area: f; align-self: end; margin: 0; padding: 0; min-height: 0; }
+    .kpi-f .meter { width: 120px; }
+    .kpi-f .mini { height: 40px; }
+}
 @media (max-width: 1180px) {
     .k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .g-21, .g-2 { grid-template-columns: minmax(0, 1fr); }

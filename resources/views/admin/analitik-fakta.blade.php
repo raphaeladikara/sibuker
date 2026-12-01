@@ -96,13 +96,31 @@
 
 {{-- KPI --}}
 <section class="grid {{ count($kubus['kpi']) === 3 ? 'k3' : 'k4' }}" aria-label="Ringkasan {{ $judul }}">
+    @php $deret = array_slice($tren, -12); @endphp
     @foreach ($kubus['kpi'] as $kp)
-        @php [$k, $ikon, $nada] = $kp; @endphp
+        @php
+            [$k, $ikon, $nada] = $kp;
+            $jenis = $uk[$k][2];
+            $v = $total->{$k};
+            $satuan = match ($jenis) { 'persen' => '%', 'jam' => 'jam', default => $kp[5] ?? '' };
+            $maksDeret = max(1e-9, collect($deret)->max(fn ($r) => (float) $r->{$k}));
+        @endphp
         <div class="card kpi">
             <div class="kpi-h"><span>{{ $kp[4] ?? $uk[$k][0] }}</span></div>
             <div class="kpi-v">
                 <span class="tile {{ $nada }}"><i class="bi {{ $ikon }}"></i></span>
-                <b>{{ $fmt($total->{$k}, $k) }}</b>
+                @if ($v === null)
+                    <b>–</b>
+                @else
+                    <b>{{ number_format((float) $v, in_array($jenis, ['angka'], true) ? 0 : 1, ',', '.') }}@if ($satuan)<small>{{ $satuan }}</small>@endif</b>
+                @endif
+            </div>
+            <div class="kpi-f">
+                @if ($jenis === 'persen')
+                    <span class="meter" aria-hidden="true"><i style="width: {{ min(100, max(0, (float) $v)) }}%"></i></span>
+                @elseif (count($deret) > 1)
+                    <span class="mini" aria-hidden="true">@foreach ($deret as $r)<i style="height: {{ max(8, (float) $r->{$k} / $maksDeret * 100) }}%"></i>@endforeach</span>
+                @endif
             </div>
         </div>
     @endforeach
@@ -175,7 +193,7 @@
 
 </div>
 
-<section class="grid g-21 rata-atas">
+<section class="grid g-21">
     {{-- Tabel silang (pivot): baris x kolom, klik sel untuk dice --}}
     <div class="card" id="silang">
         <div class="card-h">
