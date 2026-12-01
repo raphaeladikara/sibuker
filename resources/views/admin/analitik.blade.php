@@ -35,10 +35,6 @@
     $namaTingkat = ['tahun' => 'tahun', 'kuartal' => 'kuartal', 'bulan' => 'bulan'][$tingkat];
 @endphp
 
-@section('subjudul')
-    Data warehouse sibuker_dw · hasil ETL Pentaho Januari sampai Juni 2026 · data sesudahnya menunggu ETL periode berikutnya
-@endsection
-
 @section('aksi-atas')
     <form class="filter" method="GET" action="{{ route('admin.analitik') }}" aria-label="Filter OLAP">
         <input type="hidden" name="tingkat" value="{{ $tingkat }}">
@@ -90,7 +86,6 @@
         </div>
         <div class="kpi-f">
             <span class="mini" aria-hidden="true">@foreach ($bulanan as $m)<i style="height: {{ max(8, $m->n / $maksBulan * 100) }}%"></i>@endforeach</span>
-            <span>per bulan, {{ collect($bulanan)->first()->label ?? '' }} sampai {{ collect($bulanan)->last()->label ?? '' }} @if ($p) · pil dibanding {{ $sebelum }}@endif</span>
         </div>
     </div>
 
@@ -130,7 +125,6 @@
             <b>{{ $angka($kpi['jam'], 1) }}<small>jam</small></b>
             @if ($p)<span class="tren {{ $p[1] }}">{{ $p[0] }}</span>@endif
         </div>
-        <div class="kpi-f"><span>dari berkas diunggah sampai diputuskan @if ($p) · pil dibanding {{ $sebelum }}@endif</span></div>
     </div>
 </section>
 
@@ -140,7 +134,6 @@
         <div class="card-h">
             <div>
                 <h2>Lamaran per {{ $namaTingkat }}</h2>
-                <div class="sub">Klik batang untuk drill-down, atau pilih tingkat di kanan untuk roll-up</div>
             </div>
             <span class="sp"></span>
             <nav class="seg" aria-label="Tingkat waktu">
@@ -187,7 +180,6 @@
                 @endforeach
             </div>
         @endif
-        @isset($catatan['tren'])<div class="note"><i class="bi bi-info-circle"></i><span>{{ $catatan['tren'] }}</span></div>@endisset
         <details class="data">
             <summary>Lihat tabel</summary>
             <div class="tbl-wrap"><table class="tbl">
@@ -202,7 +194,6 @@
         <div class="card-h">
             <div>
                 <h2>Perlu ditindak</h2>
-                <div class="sub">Dihitung ulang dari warehouse sesuai filter</div>
             </div>
         </div>
         @if (empty($perlu))
@@ -210,9 +201,9 @@
         @else
             <div class="list">
                 @foreach ($perlu as $x)
-                    <a class="row" href="{{ $tautan($x['url']) }}">
+                    <a class="row" href="{{ $tautan($x['url']) }}" title="{{ $x['ket'] }}">
                         <span class="tile {{ $x['nada'] }}"><i class="bi {{ $x['ikon'] }}"></i></span>
-                        <span class="t"><b>{{ $x['judul'] }}</b><span>{{ $x['ket'] }}</span></span>
+                        <span class="t"><b>{{ $x['judul'] }}</b></span>
                         <span class="pill {{ $x['nada'] }}"><i></i>{{ $x['pill'] }}</span>
                     </a>
                 @endforeach
@@ -227,7 +218,6 @@
         <div class="card-h">
             <div>
                 <h2>Lamaran per bidang dan wilayah</h2>
-                <div class="sub">Klik sel untuk dice ke bidang dan wilayah itu. Hanya kena filter kuartal.</div>
             </div>
         </div>
         @php $semua = collect($silang)->flatten(); $maksSel = max(1, $semua->max()); @endphp
@@ -263,7 +253,6 @@
             </table>
         </div>
         <div class="skala"><span>Sedikit</span><i style="background: linear-gradient(90deg, {{ implode(', ', $ramp) }})"></i><span>Banyak</span></div>
-        @isset($catatan['silang'])<div class="note"><i class="bi bi-info-circle"></i><span>{{ $catatan['silang'] }}</span></div>@endisset
     </div>
 
     {{-- Verifikasi: donut status keputusan, lalu persen disetujui per jenis bukti --}}
@@ -271,7 +260,6 @@
         <div class="card-h">
             <div>
                 <h2>Keputusan verifikasi</h2>
-                <div class="sub">fakta_verifikasi, hanya kena filter kuartal</div>
             </div>
         </div>
         @if ($kpi['verifikasi'])
@@ -292,12 +280,12 @@
                             @php $off += $g['v'] / $kpi['verifikasi'] * $C; @endphp
                         @endforeach
                     </svg>
-                    <div class="mid"><div><span>Disetujui</span><b>{{ $angka($kpi['persen_setuju'], 1) }}%</b></div></div>
+                    <div class="mid"><div><b>{{ $angka($kpi['verifikasi']) }}</b><span>keputusan</span></div></div>
                 </div>
                 <div class="dleg">
                     <div style="--c: var(--setuju)">Disetujui <b>{{ $angka($kpi['setuju']) }}</b></div>
                     <div style="--c: var(--tolak)">Ditolak <b>{{ $angka($kpi['ditolak']) }}</b></div>
-                    <div style="--c: var(--line-strong)">Total keputusan <b>{{ $angka($kpi['verifikasi']) }}</b></div>
+                    <div class="tanpa-titik">Total keputusan <b>{{ $angka($kpi['verifikasi']) }}</b></div>
                 </div>
             </div>
             <hr class="pisah">
@@ -328,8 +316,9 @@
         <div class="card-h">
             <div>
                 <h2>Rata-rata lama verifikasi per instansi</h2>
-                <div class="sub">Jam dari berkas diunggah sampai diputuskan</div>
             </div>
+            <span class="sp"></span>
+            @if ($kpi['jam'])<div class="legend"><span class="garis-rata">Rata-rata {{ $angka($kpi['jam'], 1) }} jam</span></div>@endif
         </div>
         @php $maksJam = max(1, collect($instansi)->max(fn ($i) => $i->n ? $i->jam / $i->n : 0)) * 1.1; @endphp
         @foreach ($instansi as $i)
@@ -343,7 +332,6 @@
                 <b>{{ $angka($j, 1) }} <small>jam</small></b>
             </div>
         @endforeach
-        @isset($catatan['instansi'])<div class="note"><i class="bi bi-info-circle"></i><span>{{ $catatan['instansi'] }}</span></div>@endisset
         <details class="data">
             <summary>Lihat tabel</summary>
             <div class="tbl-wrap"><table class="tbl">
@@ -357,7 +345,6 @@
         <div class="card-h">
             <div>
                 <h2>Keahlian yang paling dicari</h2>
-                <div class="sub">Syarat keahlian pada lowongan terbit, kena semua filter</div>
             </div>
             <span class="sp"></span>
             <div class="legend"><span style="--c: var(--primary)">Wajib terverifikasi</span><span style="--c: var(--c3)">Syarat lain</span></div>

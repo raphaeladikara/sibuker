@@ -66,7 +66,6 @@ class AnalitikController extends Controller
             'keahlian' => $this->keahlian($filter),
         ];
         $data['perlu'] = $this->perluDitindak($data);
-        $data['catatan'] = $this->catatan($data);
 
         return view('admin.analitik', $data);
     }
@@ -173,43 +172,6 @@ class AnalitikController extends Controller
         }
 
         return $perlu;
-    }
-
-    /** Kalimat pembacaan di bawah grafik, dihitung dari angka yang sama dengan grafiknya. */
-    private function catatan(array $data): array
-    {
-        $c = [];
-        $t = $data['tren'];
-        if (count($t) >= 2) {
-            [$a, $b] = array_slice($t, -2);
-            $naik = $a->n ? ($b->n - $a->n) / $a->n * 100 : null;
-            $pa = $a->n ? $a->diterima / $a->n * 100 : 0;
-            $pb = $b->n ? $b->diterima / $b->n * 100 : 0;
-            $c['tren'] = "Lamaran {$b->label} " . ($naik === null ? 'mulai masuk' : ($naik >= 0 ? 'naik ' : 'turun ') . self::angka(abs($naik), 1) . '%')
-                . " dari {$a->label} (" . self::angka($a->n) . ' menjadi ' . self::angka($b->n) . '), sedangkan persen diterima '
-                . ($pb >= $pa ? 'naik' : 'turun') . ' dari ' . self::angka($pa, 1) . '% ke ' . self::angka($pb, 1) . '%.';
-        } elseif (count($t) === 1) {
-            $c['tren'] = 'Hanya ada satu periode di tingkat ini. Klik batangnya untuk drill-down.';
-        }
-
-        $maks = null;
-        foreach ($data['silang'] as $bidang => $baris) {
-            foreach ($baris as $wilayah => $n) {
-                if (! $maks || $n > $maks[2]) {
-                    $maks = [$bidang, $wilayah, $n];
-                }
-            }
-        }
-        if ($maks) {
-            $total = collect($data['silang'])->flatten()->sum();
-            $c['silang'] = "Sel tergelap adalah {$maks[0]} di {$maks[1]} dengan " . self::angka($maks[2]) . ' lamaran, '
-                . self::angka($total ? $maks[2] / $total * 100 : 0, 1) . '% dari semua lamaran di periode ini.';
-        }
-        if ($data['kpi']['jam'] !== null) {
-            $c['instansi'] = 'Garis putus-putus adalah rata-rata semua instansi, ' . self::angka($data['kpi']['jam'], 1) . ' jam.';
-        }
-
-        return $c;
     }
 
     /** Lamaran atau kebutuhan dengan join dimensi bersama dan filter slice/dice. */

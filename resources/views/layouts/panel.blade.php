@@ -58,7 +58,7 @@
         <header class="top">
             <div class="top-t">
                 <h1>@yield('judul')</h1>
-                <div class="sub">@yield('subjudul')</div>
+                @hasSection('subjudul')<div class="sub">@yield('subjudul')</div>@endif
             </div>
             <span class="sp"></span>
             @yield('aksi-atas')

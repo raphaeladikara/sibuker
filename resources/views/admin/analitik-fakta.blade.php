@@ -49,10 +49,6 @@
     }
 @endphp
 
-@section('subjudul')
-    {{ $kubus['tabel'] }} · {{ $kubus['ket'] }}
-@endsection
-
 @section('aksi-atas')
     @if ($filter)<a class="ghost" href="{{ route($rute) }}"><i class="bi bi-arrow-counterclockwise"></i>Reset semua</a>@endif
 @endsection
@@ -62,8 +58,8 @@
 <details class="card saring" @if ($filter) open @endif>
     <summary>
         <span class="tile info"><i class="bi bi-funnel"></i></span>
-        <span class="t"><b>Filter</b><span>Potong data menurut waktu, lokasi, lowongan, dan dimensi lain. Pilihan di tiap kotak menyesuaikan filter yang sudah aktif.</span></span>
-        @if ($filter)<span class="pill info"><i></i>{{ count($filter) }} aktif</span>@endif
+        <span class="t"><b>Filter</b></span>
+        @if ($filter)<span class="jumlah-aktif">{{ count($filter) }} aktif</span>@endif
         <i class="bi bi-chevron-down buka"></i>
     </summary>
     <form class="filter saring-isi" method="GET" action="{{ route($rute) }}" aria-label="Filter {{ $judul }}">
@@ -107,7 +103,6 @@
                 <span class="tile {{ $nada }}"><i class="bi {{ $ikon }}"></i></span>
                 <b>{{ $fmt($total->{$k}, $k) }}</b>
             </div>
-            <div class="kpi-f"><span>{{ $filter ? 'sesuai filter aktif' : 'semua data Januari sampai Juni 2026' }}</span></div>
         </div>
     @endforeach
 </section>
@@ -122,13 +117,6 @@
     <div class="card-h">
         <div>
             <h2>Rincian {{ mb_strtolower($hLihat[0]) }}</h2>
-            <div class="sub">
-                @if ($berikut)
-                    Klik tanda panah di depan nama untuk membuka {{ collect(array_slice($levels, $posisi + 1))->map(fn ($a) => mb_strtolower($atr[$a][0]))->implode(', lalu ') }} di bawahnya. Klik lagi untuk menutup.
-                @else
-                    Level paling rinci di hierarki ini.
-                @endif
-            </div>
         </div>
         <span class="sp"></span>
         @if ($berikut && $rincian)
@@ -184,30 +172,6 @@
         </div>
     @endif
 
-    <details class="peta-hierarki">
-        <summary><i class="bi bi-signpost-split"></i>Cara kerja drill-down dan percabangannya</summary>
-        <div class="peta-isi">
-            <p>
-                Tiap tab di atas adalah satu hierarki. Tanda panah di depan nama membuka level di bawahnya tepat di bawah
-                baris itu (drill-down), dan klik lagi menutupnya (roll-up). Ikon corong di ujung baris memfilter semua kartu
-                ke nilai itu. Filter tetap terbawa saat pindah tab, jadi jalurnya bisa bercabang: misalnya filter Q2 di
-                tab Waktu, lalu buka tab {{ collect($kubus['hierarki'])->except('waktu')->first()[0] }} untuk melihat rinciannya khusus Q2.
-            </p>
-            <ul>
-                @foreach ($kubus['hierarki'] as $h => [$hl, $hi, $hlv])
-                    <li @class(['ini' => $lihat === $h])>
-                        <b><i class="bi {{ $hi }}"></i>{{ $hl }}</b>
-                        <span>
-                            @foreach ($hlv as $a)
-                                <span @class(['lv', 'dipilih' => isset($filter[$a])])>{{ $atr[$a][0] }}@isset($filter[$a]): {{ $label($a, $filter[$a]) }}@endisset</span>
-                                @unless ($loop->last)<i class="bi bi-arrow-right"></i>@endunless
-                            @endforeach
-                        </span>
-                    </li>
-                @endforeach
-            </ul>
-        </div>
-    </details>
 </div>
 
 <section class="grid g-21 rata-atas">
@@ -216,7 +180,6 @@
         <div class="card-h">
             <div>
                 <h2>Tabel silang</h2>
-                <div class="sub">Pilih baris, kolom, dan ukuran. Klik sel untuk dice ke kombinasi itu.</div>
             </div>
         </div>
         <form class="filter pivot" method="GET" action="{{ route($rute) }}#silang" aria-label="Atur tabel silang">
@@ -293,7 +256,6 @@
         <div class="card-h">
             <div>
                 <h2>Tren per {{ $levelTren === 'bulan' ? 'bulan' : 'tanggal' }}</h2>
-                <div class="sub">{{ $levelTren === 'bulan' ? 'Klik batang untuk drill-down ke harian' : 'Bulan ' . $label('bulan', $filter['bulan']) . ', klik batang untuk filter tanggal itu' }}</div>
             </div>
         </div>
         <form class="filter pivot" method="GET" action="{{ route($rute) }}#tren" aria-label="Ukuran tren">
