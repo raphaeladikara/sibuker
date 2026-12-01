@@ -78,7 +78,7 @@
 <section class="grid k4" aria-label="Ringkasan KPI">
     @php $p = $kpiSebelum ? $pil($kpi['lamaran'], $kpiSebelum['lamaran']) : null; $maksBulan = max(1, collect($bulanan)->max('n')); @endphp
     <div class="card kpi">
-        <div class="kpi-h"><span>Lamaran masuk</span><i class="bi bi-info-circle" title="SUM(jumlah_lamaran) dari fakta_lamaran"></i></div>
+        <div class="kpi-h"><span>Lamaran masuk</span></div>
         <div class="kpi-v">
             <span class="tile info"><i class="bi bi-send"></i></span>
             <b>{{ $angka($kpi['lamaran']) }}</b>
@@ -91,7 +91,7 @@
 
     @php $p = $kpiSebelum ? $pil($kpi['persen_diterima'], $kpiSebelum['persen_diterima'], ' poin', 1) : null; @endphp
     <div class="card kpi">
-        <div class="kpi-h"><span>Lamaran diterima</span><i class="bi bi-info-circle" title="SUM(diterima) / SUM(jumlah_lamaran)"></i></div>
+        <div class="kpi-h"><span>Lamaran diterima</span></div>
         <div class="kpi-v">
             <span class="tile ok"><i class="bi bi-person-check"></i></span>
             <b>{{ $angka($kpi['persen_diterima'], 1) }}<small>%</small></b>
@@ -105,7 +105,7 @@
 
     @php $p = $kpiSebelum ? $pil($kpi['persen_setuju'], $kpiSebelum['persen_setuju'], ' poin', 1) : null; @endphp
     <div class="card kpi">
-        <div class="kpi-h"><span>Verifikasi disetujui</span><i class="bi bi-info-circle" title="SUM(disetujui) / SUM(jumlah_verifikasi). Hanya kena filter kuartal."></i></div>
+        <div class="kpi-h"><span>Verifikasi disetujui</span></div>
         <div class="kpi-v">
             <span class="tile info"><i class="bi bi-patch-check"></i></span>
             <b>{{ $angka($kpi['persen_setuju'], 1) }}<small>%</small></b>
@@ -119,7 +119,7 @@
 
     @php $p = $kpiSebelum ? $pil($kpi['jam'], $kpiSebelum['jam'], ' jam', 1, false) : null; @endphp
     <div class="card kpi">
-        <div class="kpi-h"><span>Rata-rata lama verifikasi</span><i class="bi bi-info-circle" title="SUM(durasi_jam) / SUM(jumlah_verifikasi). Hanya kena filter kuartal."></i></div>
+        <div class="kpi-h"><span>Rata-rata lama verifikasi</span></div>
         <div class="kpi-v">
             <span class="tile warn"><i class="bi bi-hourglass-split"></i></span>
             <b>{{ $angka($kpi['jam'], 1) }}<small>jam</small></b>
@@ -146,7 +146,6 @@
             <a href="{{ $url(['tingkat' => 'tahun', 'kuartal' => null]) }}">Semua waktu</a>
             <i class="bi bi-chevron-right"></i><a href="{{ $url(['tingkat' => 'kuartal', 'kuartal' => null]) }}">2026</a>
             @if ($filter['kuartal'])<i class="bi bi-chevron-right"></i><a href="{{ $url(['tingkat' => 'bulan']) }}">{{ $filter['kuartal'] }}</a>@endif
-            <span>· per {{ $namaTingkat }}</span>
         </nav>
         @if (empty($tren))
             <div class="kosong"><i class="bi bi-bar-chart"></i>Tidak ada lamaran untuk filter ini.</div>

@@ -31,14 +31,19 @@
                         <i class="bi bi-chevron-right"></i>
                     </button>
                 @else
-                    <span class="tog kosong" aria-hidden="true"><i class="bi bi-dot"></i></span>
+                    <span class="tog kosong" aria-hidden="true"></span>
                 @endif
                 <span class="nama" title="{{ $atr[$level][0] }}">{{ $r->label }}</span>
                 <a class="saring-ini" href="{{ $url([$level => $r->nilai]) }}#jelajah" title="Filter semua kartu ke {{ $r->label }}" aria-label="Filter ke {{ $r->label }}"><i class="bi bi-funnel"></i></a>
             </div>
         </th>
         <td class="bar-c"><div class="bar-isi">
-            <span class="meter"><i style="width: {{ $n / $maks * 100 }}%"></i></span>
+            @php
+                // Panjang batang = persen yang tertulis: porsi dari induk untuk ukuran SUM, nilainya sendiri
+                // untuk ukuran persen, dan relatif ke baris terbesar hanya untuk rata-rata yang tidak punya 100%.
+                $lebar = $jumlahInduk ? $n / $jumlahInduk * 100 : ($uk[$patokan][2] === 'persen' ? $n : $n / $maks * 100);
+            @endphp
+            <span class="meter"><i style="width: {{ min(100, max(0, $lebar)) }}%"></i></span>
             @if ($jumlahInduk)<small>{{ number_format($n / $jumlahInduk * 100, 1, ',', '.') }}%</small>@endif
         </div></td>
         @foreach ($uk as $k => $_)

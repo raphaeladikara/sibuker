@@ -38,13 +38,14 @@ class KubusDw
         'provinsi' => ['Provinsi', 'k.provinsi', 'k', "IF(k.provinsi = '-', 'Remote (tanpa provinsi)', k.provinsi)", null],
         'wilayah' => ['Wilayah', 'k.wilayah', 'k', null, null],
         'lokasi' => ['Lokasi', 'k.lokasi_asli', 'k', null, null],
-        'mode_kerja' => ['Mode kerja', 'k.mode_kerja', 'k', "CONCAT(UPPER(LEFT(k.mode_kerja, 1)), SUBSTRING(k.mode_kerja, 2))", null],
+        'mode_kerja' => ['Model kerja', 'k.mode_kerja', 'k', "CONCAT(UPPER(LEFT(k.mode_kerja, 1)), SUBSTRING(k.mode_kerja, 2))", null],
 
         'bidang' => ['Bidang', 'l.bidang', 'l', null, null],
         'posisi' => ['Posisi', 'l.posisi', 'l', null, null],
         'lowongan' => ['Lowongan', 'l.kode', 'l', "CONCAT(l.kode, ' · ', l.posisi)", null],
         'tipe' => ['Tipe pekerjaan', 'l.tipe_pekerjaan', 'l',
-            "CONCAT(UPPER(LEFT(REPLACE(l.tipe_pekerjaan, '_', ' '), 1)), SUBSTRING(REPLACE(l.tipe_pekerjaan, '_', ' '), 2))", null],
+            "CASE l.tipe_pekerjaan WHEN 'penuh_waktu' THEN 'Full time' WHEN 'paruh_waktu' THEN 'Part time'
+                ELSE CONCAT(UPPER(LEFT(l.tipe_pekerjaan, 1)), SUBSTRING(l.tipe_pekerjaan, 2)) END", null],
 
         'perusahaan' => ['Perusahaan', 'p.nama', 'p', null, null],
 
@@ -86,7 +87,7 @@ class KubusDw
                 'perusahaan' => ['Perusahaan', 'bi-building', ['perusahaan', 'lowongan']],
                 'pelamar' => ['Domisili pelamar', 'bi-person', ['domisili_wilayah', 'domisili']],
                 'status' => ['Status', 'bi-flag', ['status']],
-                'mode' => ['Mode kerja', 'bi-laptop', ['mode_kerja']],
+                'mode' => ['Model kerja', 'bi-laptop', ['mode_kerja']],
                 'tipe' => ['Tipe pekerjaan', 'bi-clock', ['tipe']],
                 'hari' => ['Hari', 'bi-calendar-week', ['hari']],
             ],
@@ -100,8 +101,8 @@ class KubusDw
             ],
             'kpi' => [
                 ['lamaran', 'bi-send', 'info', 'SUM(jumlah_lamaran)'],
-                ['persen_diterima', 'bi-person-check', 'ok', 'SUM(diterima) / SUM(jumlah_lamaran)'],
-                ['skor', 'bi-bullseye', 'info', 'AVG(skor_kecocokan), skala 0 sampai 100'],
+                ['persen_diterima', 'bi-person-check', 'ok', 'SUM(diterima) / SUM(jumlah_lamaran)', 'Diterima'],
+                ['skor', 'bi-bullseye', 'info', 'AVG(skor_kecocokan), skala 0 sampai 100', 'Rata-rata skor kecocokan'],
                 ['pelamar', 'bi-people', 'info', 'Jumlah pencari kerja berbeda yang melamar'],
             ],
             'silang' => ['bidang', 'wilayah'],
@@ -119,7 +120,7 @@ class KubusDw
                 'lowongan' => ['Lowongan', 'bi-briefcase', ['bidang', 'posisi', 'lowongan']],
                 'perusahaan' => ['Perusahaan', 'bi-building', ['perusahaan', 'lowongan']],
                 'sifat' => ['Wajib/opsional', 'bi-asterisk', ['sifat']],
-                'mode' => ['Mode kerja', 'bi-laptop', ['mode_kerja']],
+                'mode' => ['Model kerja', 'bi-laptop', ['mode_kerja']],
                 'tipe' => ['Tipe pekerjaan', 'bi-clock', ['tipe']],
             ],
             'ukuran' => [
@@ -132,7 +133,7 @@ class KubusDw
             ],
             'kpi' => [
                 ['kebutuhan', 'bi-list-check', 'info', 'SUM(jumlah_kebutuhan)'],
-                ['persen_wv', 'bi-shield-check', 'ok', 'SUM(wajib_terverifikasi) / SUM(jumlah_kebutuhan)'],
+                ['persen_wv', 'bi-shield-check', 'ok', 'SUM(wajib_terverifikasi) / SUM(jumlah_kebutuhan)', 'Wajib terverifikasi'],
                 ['bobot', 'bi-sliders', 'info', 'AVG(bobot) syarat keahlian'],
                 ['lowongan', 'bi-briefcase', 'info', 'Jumlah lowongan berbeda yang punya syarat ini'],
             ],
@@ -156,13 +157,15 @@ class KubusDw
                 'disetujui' => ['Disetujui', 'SUM(f.disetujui)', 'angka'],
                 'ditolak' => ['Ditolak', 'SUM(f.ditolak)', 'angka'],
                 'persen_setuju' => ['% disetujui', 'SUM(f.disetujui) / NULLIF(SUM(f.jumlah_verifikasi), 0) * 100', 'persen'],
+                'persen_tolak' => ['% ditolak', 'SUM(f.ditolak) / NULLIF(SUM(f.jumlah_verifikasi), 0) * 100', 'persen'],
                 'jam' => ['Rata-rata jam', 'SUM(f.durasi_jam) / NULLIF(SUM(f.jumlah_verifikasi), 0)', 'jam'],
                 'jam_total' => ['Total jam', 'SUM(f.durasi_jam)', 'angka'],
             ],
             'kpi' => [
                 ['verifikasi', 'bi-inbox', 'info', 'SUM(jumlah_verifikasi)'],
-                ['persen_setuju', 'bi-patch-check', 'ok', 'SUM(disetujui) / SUM(jumlah_verifikasi)'],
-                ['ditolak', 'bi-x-octagon', 'bad', 'SUM(ditolak)'],
+                // Elemen kelima opsional: judul kartu KPI kalau berbeda dari nama ukurannya.
+                ['persen_setuju', 'bi-patch-check', 'ok', 'SUM(disetujui) / SUM(jumlah_verifikasi)', 'Disetujui'],
+                ['persen_tolak', 'bi-x-octagon', 'bad', 'SUM(ditolak) / SUM(jumlah_verifikasi)', 'Ditolak'],
                 ['jam', 'bi-hourglass-split', 'warn', 'SUM(durasi_jam) / SUM(jumlah_verifikasi)'],
             ],
             'silang' => ['jenis_bukti', 'instansi'],

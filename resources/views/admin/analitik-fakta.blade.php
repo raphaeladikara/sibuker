@@ -96,9 +96,10 @@
 
 {{-- KPI --}}
 <section class="grid k4" aria-label="Ringkasan {{ $judul }}">
-    @foreach ($kubus['kpi'] as [$k, $ikon, $nada, $rumus])
+    @foreach ($kubus['kpi'] as $kp)
+        @php [$k, $ikon, $nada] = $kp; @endphp
         <div class="card kpi">
-            <div class="kpi-h"><span>{{ $uk[$k][0] }}</span><i class="bi bi-info-circle" title="{{ $rumus }}"></i></div>
+            <div class="kpi-h"><span>{{ $kp[4] ?? $uk[$k][0] }}</span></div>
             <div class="kpi-v">
                 <span class="tile {{ $nada }}"><i class="bi {{ $ikon }}"></i></span>
                 <b>{{ $fmt($total->{$k}, $k) }}</b>
@@ -150,7 +151,7 @@
                 <thead>
                     <tr>
                         <th><a class="urut" href="{{ $url(['urut' => 'nama']) }}#jelajah" @if ($urutRincian === 'nama') aria-current="true" @endif>{{ collect(array_slice($levels, $posisi))->map(fn ($a) => $atr[$a][0])->implode(' › ') }}</a></th>
-                        <th class="bar-h">{{ $uk[$patokan][0] }}@if ($bisaJumlah($patokan)) <span class="faint">· porsi dari induk</span>@endif</th>
+                        <th class="bar-h">{{ $uk[$patokan][0] }}</th>
                         @foreach ($uk as $k => [$ul])
                             <th class="r"><a class="urut" href="{{ $url(['urut' => $k]) }}#jelajah" @if ($urutRincian === $k) aria-current="true" @endif title="Urutkan menurut {{ mb_strtolower($ul) }}">{{ $ul }}</a></th>
                         @endforeach

@@ -110,7 +110,7 @@ h2 { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
 
 /* KPI */
 .kpi { padding: 18px 20px; display: flex; flex-direction: column; }
-.kpi-h { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.kpi-h { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); font-weight: 700; }
 .kpi-h .bi-info-circle { color: var(--faint); font-size: 13px; }
 .kpi-v { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
 .kpi-v b { font-size: 27px; font-weight: 800; letter-spacing: -.03em; line-height: 1; white-space: nowrap; }
