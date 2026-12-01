@@ -87,7 +87,7 @@ class AnalitikController extends Controller
     }
 
     /**
-     * Daftar "Perlu ditindak": temuan yang dihitung ulang dari warehouse setiap kali halaman dibuka,
+     * Daftar "Perlu perhatian": temuan yang dihitung ulang dari warehouse setiap kali halaman dibuka,
      * jadi ikut berubah kalau filter diganti. Setiap temuan membawa tautan ke grafik atau filter terkait.
      */
     private function perluDitindak(array $data): array
@@ -149,7 +149,7 @@ class AnalitikController extends Controller
                 [$bd, $wl, $d, $x, $y] = $terbaik;
                 $perlu[] = [
                     'ikon' => 'bi-graph-up-arrow', 'nada' => 'info',
-                    'judul' => "$bd di $wl naik paling cepat",
+                    'judul' => "$bd ($wl) naik paling cepat",
                     'ket' => "$x menjadi $y lamaran dari $lama ke $baru",
                     'pill' => '+' . self::angka($d), 'url' => ['kuartal' => $baru, 'wilayah' => $wl, 'bidang' => $bd],
                 ];

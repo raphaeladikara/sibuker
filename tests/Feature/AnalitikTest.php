@@ -154,13 +154,13 @@ class AnalitikTest extends TestCase
         $this->assertSame('provinsi', $asal->viewData('level'));
     }
 
-    public function test_perlu_ditindak_dihitung_dari_warehouse(): void
+    public function test_perlu_perhatian_dihitung_dari_warehouse(): void
     {
         $this->actingAs($this->admin());
 
         $judul = collect($this->get('/admin/analitik?kuartal=Q2')->assertOk()->viewData('perlu'))->pluck('judul');
         // Kenaikan terbesar Q1 ke Q2 ada di Data Analyst untuk lowongan remote (75 menjadi 193).
-        $this->assertContains('Data Analyst di Remote naik paling cepat', $judul);
+        $this->assertContains('Data Analyst (Remote) naik paling cepat', $judul);
         $this->assertContains('Verifikasi makin lambat', $judul);
 
         // Keahlian yang seri di posisi teratas disebut semuanya, bukan hanya yang pertama.

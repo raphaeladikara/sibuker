@@ -122,8 +122,8 @@
         <span class="sp"></span>
         @if ($berikut && $rincian)
             <div class="pohon-aksi">
-                <button type="button" class="ghost" data-pohon="buka" title="Buka satu level lagi di semua baris yang tampil"><i class="bi bi-arrows-expand"></i>Buka satu level</button>
-                <button type="button" class="ghost" data-pohon="tutup" title="Tutup semua kembali ke level teratas"><i class="bi bi-arrows-collapse"></i>Tutup semua</button>
+                <button type="button" class="ghost" data-pohon="buka" title="Buka satu tingkat lagi di semua baris yang tampil"><i class="bi bi-arrows-expand"></i>Buka satu tingkat</button>
+                <button type="button" class="ghost" data-pohon="tutup" title="Tutup semua kembali ke tingkat teratas"><i class="bi bi-arrows-collapse"></i>Tutup semua</button>
             </div>
         @endif
     </div>
@@ -180,10 +180,10 @@
     <div class="card" id="silang">
         <div class="card-h">
             <div>
-                <h2>Tabel silang</h2>
+                <h2>Pivot Table</h2>
             </div>
         </div>
-        <form class="filter pivot" method="GET" action="{{ route($rute) }}#silang" aria-label="Atur tabel silang">
+        <form class="filter pivot" method="GET" action="{{ route($rute) }}#silang" aria-label="Atur pivot table">
             {!! $tersembunyi(['baris', 'kolom', 'ukuran']) !!}
             <label class="pilih"><span>Baris</span>
                 <select name="baris">@foreach ($kubus['atribut'] as $a)<option value="{{ $a }}" @selected($baris === $a)>{{ $atr[$a][0] }}</option>@endforeach</select>
@@ -191,7 +191,7 @@
             <label class="pilih"><span>Kolom</span>
                 <select name="kolom">@foreach ($atributKolom as $a)<option value="{{ $a }}" @selected($kolom === $a)>{{ $atr[$a][0] }}</option>@endforeach</select>
             </label>
-            <label class="pilih"><span>Ukuran</span>
+            <label class="pilih"><span>Metrik</span>
                 <select name="ukuran">@foreach ($uk as $k => [$ul])<option value="{{ $k }}" @selected($ukuranSilang === $k)>{{ $ul }}</option>@endforeach</select>
             </label>
             <button class="btn-terapkan" type="submit">Terapkan</button>
@@ -230,7 +230,7 @@
                                     @else
                                         <a href="{{ ($dipilih ? $url([$baris => null, $kolom => null]) : $url([$baris => $bv, $kolom => $kv])) }}#silang"
                                            @class(['sel', 'gelap' => $step >= 7, 'dipilih' => $dipilih]) style="background: {{ $ramp[$step] }}"
-                                           data-tip="{{ $bl }} · {{ $kl }}|{{ $fmt($n, $ukuranSilang) }} {{ mb_strtolower($uk[$ukuranSilang][0]) }}|{{ $dipilih ? 'klik untuk melepas dice' : 'klik untuk dice' }}"
+                                           data-tip="{{ $bl }} · {{ $kl }}|{{ $fmt($n, $ukuranSilang) }} {{ mb_strtolower($uk[$ukuranSilang][0]) }}|{{ $dipilih ? 'klik untuk hapus filter' : 'klik untuk memfilter' }}"
                                            aria-label="{{ $bl }}, {{ $kl }}: {{ $fmt($n, $ukuranSilang) }}">{{ $fmt($n, $ukuranSilang) }}</a>
                                     @endif
                                 </td>
@@ -256,12 +256,12 @@
     <div class="card" id="tren">
         <div class="card-h">
             <div>
-                <h2>Tren per {{ $levelTren === 'bulan' ? 'bulan' : 'tanggal' }}</h2>
+                <h2>Tren {{ $levelTren === 'bulan' ? 'bulanan' : 'harian' }}</h2>
             </div>
         </div>
-        <form class="filter pivot" method="GET" action="{{ route($rute) }}#tren" aria-label="Ukuran tren">
+        <form class="filter pivot" method="GET" action="{{ route($rute) }}#tren" aria-label="Metrik tren">
             {!! $tersembunyi(['tu']) !!}
-            <label class="pilih"><span>Ukuran</span>
+            <label class="pilih"><span>Metrik</span>
                 <select name="tu">@foreach ($uk as $k => [$ul])<option value="{{ $k }}" @selected($ukuranTren === $k)>{{ $ul }}</option>@endforeach</select>
             </label>
             <button class="btn-terapkan" type="submit">Terapkan</button>
@@ -286,7 +286,7 @@
                     @endphp
                     <a @class(['kolom', 'sorot' => $dipilih || (! isset($filter[$levelTren]) && $loop->last)])
                        href="{{ ($dipilih ? $url([$levelTren => null]) : $url([$levelTren => $t->nilai])) }}#tren"
-                       data-tip="{{ $t->label }}|{{ $fmt($t->{$ukuranTren}, $ukuranTren) }} {{ mb_strtolower($uk[$ukuranTren][0]) }}|{{ $dipilih ? 'klik untuk melepas' : ($levelTren === 'bulan' ? 'klik untuk drill-down ke harian' : 'klik untuk filter tanggal ini') }}"
+                       data-tip="{{ $t->label }}|{{ $fmt($t->{$ukuranTren}, $ukuranTren) }} {{ mb_strtolower($uk[$ukuranTren][0]) }}|{{ $dipilih ? 'klik untuk hapus filter' : ($levelTren === 'bulan' ? 'klik untuk drill-down ke harian' : 'klik untuk memfilter tanggal ini') }}"
                        aria-label="{{ $t->label }}: {{ $fmt($t->{$ukuranTren}, $ukuranTren) }}">
                         <span class="track"><span class="isi" style="height: {{ $v / $maksT * 100 }}%"></span></span>
                         @unless ($banyak)<span class="nilai" style="bottom: {{ $v / $maksT * 100 }}%">{{ $fmt($t->{$ukuranTren}, $ukuranTren) }}</span>@endunless

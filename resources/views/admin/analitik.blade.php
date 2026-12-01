@@ -192,7 +192,7 @@
     <div class="card" id="kartu-perlu">
         <div class="card-h">
             <div>
-                <h2>Perlu ditindak</h2>
+                <h2>Perlu perhatian</h2>
             </div>
         </div>
         @if (empty($perlu))
@@ -236,7 +236,7 @@
                             <td class="r">
                                 <a href="{{ $dipilih ? $url(['bidang' => null, 'wilayah' => null]) : $url(['bidang' => $b, 'wilayah' => $w]) }}"
                                    @class(['sel', 'gelap' => $step >= 7, 'dipilih' => $dipilih]) style="background: {{ $ramp[$step] }}"
-                                   data-tip="{{ $b }} di {{ $w }}|{{ $angka($n) }} lamaran|{{ $dipilih ? 'klik untuk melepas dice' : 'klik untuk dice' }}"
+                                   data-tip="{{ $b }} di {{ $w }}|{{ $angka($n) }} lamaran|{{ $dipilih ? 'klik untuk hapus filter' : 'klik untuk memfilter' }}"
                                    aria-label="{{ $b }} di {{ $w }}: {{ $angka($n) }} lamaran{{ $dipilih ? ', sedang dipilih' : '' }}">{{ $angka($n) }}</a>
                             </td>
                         @endforeach
@@ -251,7 +251,7 @@
                 </tr></tfoot>
             </table>
         </div>
-        <div class="skala"><span>Sedikit</span><i style="background: linear-gradient(90deg, {{ implode(', ', $ramp) }})"></i><span>Banyak</span></div>
+        <div class="skala"><span>Rendah</span><i style="background: linear-gradient(90deg, {{ implode(', ', $ramp) }})"></i><span>Tinggi</span></div>
     </div>
 
     {{-- Verifikasi: donut status keputusan, lalu persen disetujui per jenis bukti --}}

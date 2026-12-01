@@ -35,7 +35,7 @@ class KubusDw
         'tanggal' => ['Tanggal', 'w.tanggal', 'w', "CONCAT(DAY(w.tanggal), ' ', LEFT(w.nama_bulan, 3))", null],
         'hari' => ['Hari', 'w.hari', 'w', null, 'WEEKDAY(w.tanggal)'],
 
-        'provinsi' => ['Provinsi', 'k.provinsi', 'k', "IF(k.provinsi = '-', 'Remote (tanpa provinsi)', k.provinsi)", null],
+        'provinsi' => ['Provinsi', 'k.provinsi', 'k', "IF(k.provinsi = '-', 'Remote', k.provinsi)", null],
         'wilayah' => ['Wilayah', 'k.wilayah', 'k', null, null],
         'lokasi' => ['Lokasi', 'k.lokasi_asli', 'k', null, null],
         'mode_kerja' => ['Model kerja', 'k.mode_kerja', 'k', "CONCAT(UPPER(LEFT(k.mode_kerja, 1)), SUBSTRING(k.mode_kerja, 2))", null],
@@ -128,7 +128,7 @@ class KubusDw
                 'wajib' => ['Wajib', 'SUM(f.is_wajib)', 'angka'],
                 'wajib_terverifikasi' => ['Wajib terverifikasi', 'SUM(f.wajib_terverifikasi)', 'angka'],
                 'persen_wv' => ['% wajib terverifikasi', 'SUM(f.wajib_terverifikasi) / NULLIF(SUM(f.jumlah_kebutuhan), 0) * 100', 'persen'],
-                'bobot' => ['Bobot rata-rata', 'AVG(f.bobot)', 'desimal'],
+                'bobot' => ['Rata-rata bobot', 'AVG(f.bobot)', 'desimal'],
                 'lowongan' => ['Lowongan', 'COUNT(DISTINCT f.lowongan_key)', 'angka'],
             ],
             'kpi' => [
@@ -158,7 +158,7 @@ class KubusDw
                 'ditolak' => ['Ditolak', 'SUM(f.ditolak)', 'angka'],
                 'persen_setuju' => ['% disetujui', 'SUM(f.disetujui) / NULLIF(SUM(f.jumlah_verifikasi), 0) * 100', 'persen'],
                 'persen_tolak' => ['% ditolak', 'SUM(f.ditolak) / NULLIF(SUM(f.jumlah_verifikasi), 0) * 100', 'persen'],
-                'jam' => ['Rata-rata jam', 'SUM(f.durasi_jam) / NULLIF(SUM(f.jumlah_verifikasi), 0)', 'jam'],
+                'jam' => ['Rata-rata durasi', 'SUM(f.durasi_jam) / NULLIF(SUM(f.jumlah_verifikasi), 0)', 'jam'],
                 'jam_total' => ['Total jam', 'SUM(f.durasi_jam)', 'angka'],
             ],
             'kpi' => [
@@ -166,7 +166,7 @@ class KubusDw
                 // Elemen kelima opsional: judul kartu KPI kalau berbeda dari nama ukurannya.
                 ['persen_setuju', 'bi-patch-check', 'ok', 'SUM(disetujui) / SUM(jumlah_verifikasi)', 'Disetujui'],
                 ['persen_tolak', 'bi-x-octagon', 'bad', 'SUM(ditolak) / SUM(jumlah_verifikasi)', 'Ditolak'],
-                ['jam', 'bi-hourglass-split', 'warn', 'SUM(durasi_jam) / SUM(jumlah_verifikasi)'],
+                ['jam', 'bi-hourglass-split', 'warn', 'SUM(durasi_jam) / SUM(jumlah_verifikasi)', 'Rata-rata lama verifikasi'],
             ],
             'silang' => ['jenis_bukti', 'instansi'],
         ],
