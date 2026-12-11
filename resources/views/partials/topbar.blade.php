@@ -13,6 +13,7 @@
             ['pencari.dashboard', 'pencari.dashboard', 'bi-grid', 'Ringkasan'],
             ['pencari.lowongan.index', 'pencari.lowongan.*', 'bi-search', 'Cari Lowongan'],
             ['pencari.lamaran.index', 'pencari.lamaran.*', 'bi-send', 'Lamaran'],
+            ['pencari.performa', 'pencari.performa', 'bi-bar-chart-line', 'Performa'],
             ['pencari.keahlian.index', 'pencari.keahlian.*', 'bi-patch-check', 'Keahlian'],
             ['pencari.sertifikat.index', 'pencari.sertifikat.*', 'bi-file-earmark-text', 'Sertifikat'],
         ],

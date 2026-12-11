@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Bukti;
 use App\Models\Lowongan;
 use App\Support\Kecocokan;
+use App\Support\Performa;
 
 class DashboardController extends Controller
 {
@@ -33,6 +34,8 @@ class DashboardController extends Controller
             ->take(4)
             ->values();
 
-        return view('pencari.dashboard', compact('profil', 'klaim', 'bukti', 'lamaran', 'rekomendasi'));
+        $performa = Performa::kpi($profil->id);
+
+        return view('pencari.dashboard', compact('profil', 'klaim', 'bukti', 'lamaran', 'rekomendasi', 'performa'));
     }
 }

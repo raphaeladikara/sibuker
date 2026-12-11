@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function () {
 // ---------------------------------------------------------------------
 Route::prefix('pencari')->name('pencari.')->middleware(['auth', 'peran:pencari'])->group(function () {
     Route::get('/dashboard', [Pencari\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/performa', [Pencari\PerformaController::class, 'index'])->name('performa');
 
     Route::get('/profil', [Pencari\ProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [Pencari\ProfilController::class, 'update'])->name('profil.update');

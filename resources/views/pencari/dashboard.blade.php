@@ -89,6 +89,16 @@
             <div><dt>Lamaran berjalan</dt><dd>{{ $lamaranAktif }}</dd></div>
         </dl>
 
+        <div class="block-head">
+            <h2 style="font-size:17px">Performa lamaran</h2>
+            <a href="{{ route('pencari.performa') }}">Lihat performa lengkap</a>
+        </div>
+        <dl class="strip strip-3">
+            <div><dt>Total lamaran</dt><dd>{{ $performa->total }}</dd></div>
+            <div><dt>Tingkat respons</dt><dd>{{ $performa->tingkat_respons === null ? '–' : round($performa->tingkat_respons) . '%' }}</dd></div>
+            <div><dt>Tingkat diterima</dt><dd>{{ $performa->tingkat_diterima === null ? '–' : round($performa->tingkat_diterima) . '%' }}</dd></div>
+        </dl>
+
         <div class="block-head" style="margin-top:8px">
             <h2 style="font-size:17px">Lowongan yang belum kamu lamar</h2>
             <a href="{{ route('pencari.lowongan.index') }}">Lihat semua</a>

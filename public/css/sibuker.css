@@ -699,3 +699,29 @@ h1, h2, h3, h4, .brand, .footer-brand { font-family: "Plus Jakarta Sans", system
     .footer-credit { width: 100%; order: 3; }
     .footer-link { font-size: 12px; }
 }
+
+/* ---------- Performa pelamar ---------- */
+.strip-3 > div:nth-child(n) { min-width: 0; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 24px; }
+.kpi-grid > div { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.kpi-grid dt { color: var(--ink-3); font-weight: 600; font-size: 13px; }
+.kpi-grid dt .bi { color: var(--indigo); margin-right: 4px; }
+.kpi-grid dd { margin: 0; font: 700 32px/1.1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.kpi-grid dd small { font-size: 14px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
+.kpi-grid dd.ket { margin-top: auto; font: 400 12.5px/1.45 "DM Sans", system-ui, sans-serif; letter-spacing: 0; color: var(--ink-3); }
+.gpanel-bawah { margin-top: 28px; }
+.gbar { display: grid; grid-template-columns: 78px minmax(0, 1fr) 72px; align-items: center; gap: 12px; min-height: 34px; }
+.gbar > b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gbar > b small { font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+.gbar-t { display: flex; height: 18px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+.gbar-t > i { display: block; background: var(--indigo); font-style: normal; font-size: 11px; line-height: 18px; text-align: center; color: #fff; overflow: hidden; }
+.gtumpuk > i + i { border-left: 2px solid var(--surface); }
+.gtumpuk > i.c-tolak { background: var(--rose); }
+.gtumpuk > i.c-jalan { background: #b7d0ea; color: var(--ink); }
+.gcatatan { margin-top: 10px; }
+.glegenda { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-3); }
+.glegenda > span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; background: var(--indigo); }
+.glegenda > span.c-tolak::before { background: var(--rose); }
+.glegenda > span.c-jalan::before { background: #b7d0ea; }
+@media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .kpi-grid { grid-template-columns: minmax(0, 1fr); } }

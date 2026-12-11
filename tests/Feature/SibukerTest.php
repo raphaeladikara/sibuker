@@ -35,7 +35,7 @@ class SibukerTest extends TestCase
         $halaman = [
             'dimas@mail.test' => ['/pencari/dashboard', '/pencari/profil', '/pencari/keahlian', '/pencari/keahlian/create', '/pencari/keahlian/1/edit',
                 '/pencari/sertifikat', '/pencari/sertifikat/create', '/pencari/sertifikat/1', '/pencari/sertifikat/1/edit',
-                '/pencari/lowongan', '/pencari/lowongan?hanya_cocok=1', '/pencari/lamaran', '/pencari/lamaran/1', '/lowongan/1', '/lowongan', '/berkas/bukti/1'],
+                '/pencari/lowongan', '/pencari/lowongan?hanya_cocok=1', '/pencari/performa', '/pencari/performa?rentang=6bulan', '/pencari/lamaran', '/pencari/lamaran/1', '/lowongan/1', '/lowongan', '/berkas/bukti/1'],
             'hr@nusantaradata.test' => ['/perusahaan/dashboard', '/perusahaan/profil', '/perusahaan/lowongan', '/perusahaan/lowongan/create',
                 '/perusahaan/lowongan/1', '/perusahaan/lowongan/1/edit', '/perusahaan/lowongan/1/pelamar', '/perusahaan/pelamar/1', '/berkas/bukti/1'],
             'hendra@lsp-inf.test' => ['/verifikator/dashboard', '/verifikator/periksa/2', '/verifikator/periksa/6', '/verifikator/riwayat',
