@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -165,65 +164,7 @@ class DatabaseSeeder extends Seeder
             ['id' => 6, 'lamaran_id' => 3, 'nama_tahap' => 'Wawancara HR', 'urutan' => 3, 'status' => 'lulus', 'jadwal' => '2026-09-14 10:00', 'catatan' => 'Ditawari kontrak 12 bulan.'],
         ]);
 
-        $this->riwayatLamaranDemo();
-    }
-
-    /**
-     * Riwayat lamaran September-Desember 2026 milik Dimas (pencari_kerja 1) supaya halaman
-     * Performa berisi saat demo. Lowongannya sudah ditutup, jadi daftar publik tidak berubah.
-     * Semuanya milik perusahaan 1: perusahaan lain jadi tidak ikut mendapat akses ke sertifikat Dimas.
-     */
-    private function riwayatLamaranDemo(): void
-    {
-        // [posisi, [keahlian_id yang diminta], status, skor, dilamar, diperbarui, [hasil tahap]]
-        $riwayat = [
-            ['Staf Pelaporan Data', [1, 4], 'ditolak', 66.67, '2026-09-17 10:05', '2026-09-24 14:00', ['tidak_lulus']],
-            ['Junior Web Developer', [3, 1], 'ditolak', 40.00, '2026-09-25 19:40', '2026-09-29 09:00', []],
-            ['Data Analyst Ritel', [1, 2, 4], 'diterima', 83.33, '2026-10-02 08:15', '2026-10-20 16:00', ['lulus', 'lulus', 'lulus']],
-            ['UI Developer', [5, 3], 'ditolak', 0.00, '2026-10-09 21:10', '2026-10-13 11:00', []],
-            ['Analis Operasional', [1, 4, 7], 'ditolak', 55.00, '2026-10-16 13:30', '2026-10-30 10:00', ['lulus', 'tidak_lulus']],
-            ['Business Intelligence Intern', [1, 4], 'diterima', 75.00, '2026-10-27 07:55', '2026-11-10 15:30', ['lulus', 'lulus']],
-            ['Database Support', [1, 3], 'diproses', 50.00, '2026-11-04 17:20', '2026-11-12 09:30', ['lulus', 'berlangsung']],
-            ['Dashboard Specialist', [4, 1, 5], 'ditinjau', 62.50, '2026-11-11 09:00', '2026-11-16 08:45', []],
-            ['Backend Developer Junior', [3, 1, 2], 'ditarik', 45.00, '2026-11-18 11:25', '2026-11-20 10:00', []],
-            ['Data Engineer Trainee', [1, 2], 'ditinjau', 100.00, '2026-11-26 14:10', '2026-12-01 09:15', ['menunggu']],
-            ['Product Analyst', [1, 4, 5], 'dikirim', 57.14, '2026-12-02 20:05', '2026-12-02 20:05', []],
-            ['Web Analyst', [2, 4, 3], 'dikirim', 37.50, '2026-12-07 10:45', '2026-12-07 10:45', []],
-        ];
-        $namaTahap = ['Seleksi berkas', 'Tes studi kasus SQL', 'Wawancara user'];
-
-        foreach ($riwayat as $i => [$posisi, $syarat, $status, $skor, $dilamar, $diperbarui, $hasil]) {
-            $waktu = Carbon::parse($dilamar);
-            $lowonganId = DB::table('lowongan')->insertGetId([
-                'perusahaan_id' => 1,
-                'kode' => sprintf('RIW-2026-%03d', $i + 1),
-                'posisi' => $posisi,
-                'deskripsi' => 'Lowongan contoh untuk riwayat lamaran demo.',
-                'lokasi' => 'Surabaya',
-                'tipe_pekerjaan' => 'penuh_waktu',
-                'status' => 'ditutup',
-                'dipublikasikan_pada' => $waktu->copy()->subDays(5),
-                'ditutup_pada' => $waktu->copy()->addDays(3),
-                'dibuat_pada' => $waktu->copy()->subDays(6),
-            ]);
-
-            DB::table('syarat_keahlian')->insert(array_map(fn ($keahlian) => [
-                'lowongan_id' => $lowonganId, 'keahlian_id' => $keahlian, 'level_minimum' => 'menengah',
-                'sifat' => 'wajib', 'bobot' => 1.00, 'wajib_terverifikasi' => false,
-            ], $syarat));
-
-            $lamaranId = DB::table('lamaran')->insertGetId([
-                'lowongan_id' => $lowonganId, 'pencari_kerja_id' => 1, 'status' => $status,
-                'skor_kecocokan' => $skor, 'dilamar_pada' => $dilamar, 'diperbarui_pada' => $diperbarui,
-            ]);
-
-            foreach ($hasil as $urutan => $statusTahap) {
-                DB::table('tahap_seleksi')->insert([
-                    'lamaran_id' => $lamaranId, 'nama_tahap' => $namaTahap[$urutan],
-                    'urutan' => $urutan + 1, 'status' => $statusTahap,
-                ]);
-            }
-        }
+        $this->call(RiwayatLamaranDemoSeeder::class);
     }
 
     /** PDF satu halaman tanpa library, cukup untuk pratinjau di browser. */

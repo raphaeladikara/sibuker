@@ -88,6 +88,16 @@ if /i "%~1"=="reset" (
     if errorlevel 1 exit /b 1
 )
 
+rem Riwayat lamaran demo Dimas untuk halaman Performa. Database yang diisi sebelum seeder ini ada
+rem (termasuk hasil muat_data_operasional.php) belum punya, jadi ditambahkan di sini. Kalau sudah ada, dilewati.
+set "ADA_RIWAYAT=0"
+for /f %%r in ('call %MYSQL% -N -e "SELECT COUNT(*) FROM lowongan WHERE kode = 'RIW-2026-001'" %DB_NAME% 2^>nul') do set "ADA_RIWAYAT=%%r"
+if "%ADA_RIWAYAT%"=="0" (
+    echo Menambah riwayat lamaran demo untuk halaman Performa...
+    call php artisan db:seed --class=RiwayatLamaranDemoSeeder --force
+    if errorlevel 1 exit /b 1
+)
+
 echo.
 echo === [5/5] Storage link ===
 if not exist public\storage (
