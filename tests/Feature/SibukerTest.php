@@ -30,6 +30,16 @@ class SibukerTest extends TestCase
         $this->get('/lowongan/3')->assertNotFound(); // draft
     }
 
+    public function test_pelamar_bisa_membuka_lowongan_ditutup_yang_pernah_dilamar(): void
+    {
+        Lowongan::whereKey(1)->update(['status' => 'ditutup', 'ditutup_pada' => now()]);
+
+        $this->get('/lowongan/1')->assertNotFound();
+        $this->actingAs($this->akun('yohanes@mail.test'))->get('/lowongan/1')->assertNotFound(); // belum melamar
+        $this->actingAs($this->akun('dimas@mail.test'))->get('/lowongan/1')->assertOk()
+            ->assertSee('berstatus Ditutup')->assertDontSee('Lamar sekarang');
+    }
+
     public function test_semua_halaman_panel_terbuka_per_peran(): void
     {
         $halaman = [

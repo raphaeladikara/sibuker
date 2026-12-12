@@ -124,7 +124,7 @@ class KubusDw
                 'tipe' => ['Tipe pekerjaan', 'bi-clock', ['tipe']],
             ],
             'ukuran' => [
-                'kebutuhan' => ['Syarat', 'SUM(f.jumlah_kebutuhan)', 'angka'],
+                'kebutuhan' => ['Syarat keahlian', 'SUM(f.jumlah_kebutuhan)', 'angka'],
                 'wajib' => ['Wajib', 'SUM(f.is_wajib)', 'angka'],
                 'wajib_terverifikasi' => ['Wajib terverifikasi', 'SUM(f.wajib_terverifikasi)', 'angka'],
                 'persen_wv' => ['% wajib terverifikasi', 'SUM(f.wajib_terverifikasi) / NULLIF(SUM(f.jumlah_kebutuhan), 0) * 100', 'persen'],

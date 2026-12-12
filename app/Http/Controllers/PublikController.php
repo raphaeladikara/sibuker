@@ -92,7 +92,11 @@ class PublikController extends Controller
         $pengguna = $request->user();
         $milikSendiri = $pengguna?->perusahaan?->id === $lowongan->perusahaan_id;
 
-        abort_unless($lowongan->status === 'dipublikasikan' || $milikSendiri || $pengguna?->is_admin, 404);
+        $pencari = $pengguna?->pencariKerja;
+        $lamaran = $pencari ? $lowongan->lamaran()->where('pencari_kerja_id', $pencari->id)->first() : null;
+
+        // Pelamar tetap boleh membuka lowongan yang pernah ia lamar walau sudah ditutup.
+        abort_unless($lowongan->status === 'dipublikasikan' || $milikSendiri || $lamaran || $pengguna?->is_admin, 404);
 
         $lowongan->load(['perusahaan', 'syarat.keahlian'])->loadCount('lamaran');
 
@@ -103,12 +107,7 @@ class PublikController extends Controller
             ->take(4)
             ->get();
 
-        $cocok = null;
-        $lamaran = null;
-        if ($pencari = $pengguna?->pencariKerja) {
-            $cocok = Kecocokan::hitung($lowongan, $pencari);
-            $lamaran = $lowongan->lamaran()->where('pencari_kerja_id', $pencari->id)->first();
-        }
+        $cocok = $pencari ? Kecocokan::hitung($lowongan, $pencari) : null;
 
         return view('publik.lowongan-detail', compact('lowongan', 'lainnya', 'cocok', 'lamaran'));
     }

@@ -135,8 +135,9 @@ class AnalitikController extends Controller
             }
 
             // Sel bidang x wilayah dengan kenaikan lamaran terbesar di antara dua kuartal itu.
-            $selLama = $this->silang(['kuartal' => $lama] + $f);
-            $selBaru = $this->silang(['kuartal' => $baru] + $f);
+            // Berbeda dengan heatmap, temuan ini ikut filter wilayah dan bidang.
+            $selLama = $this->silang(['kuartal' => $lama] + $f, true);
+            $selBaru = $this->silang(['kuartal' => $baru] + $f, true);
             $terbaik = null;
             foreach ($selBaru as $bidang => $baris) {
                 foreach ($baris as $wilayah => $n) {
@@ -150,7 +151,8 @@ class AnalitikController extends Controller
                 [$bd, $wl, $d, $x, $y] = $terbaik;
                 $perlu[] = [
                     'ikon' => 'bi-graph-up-arrow', 'nada' => 'info',
-                    'judul' => "$bd ($wl) naik paling cepat",
+                    // Wilayah dan bidang sama-sama difilter: hanya satu sel, tidak ada yang dibandingkan.
+                    'judul' => "$bd ($wl) naik" . ($f['wilayah'] && $f['bidang'] ? '' : ' paling cepat'),
                     'ket' => "$x menjadi $y lamaran dari $lama ke $baru",
                     'pill' => '+' . self::angka($d), 'url' => ['kuartal' => $baru, 'wilayah' => $wl, 'bidang' => $bd],
                 ];
@@ -247,10 +249,10 @@ class AnalitikController extends Controller
             ->groupBy('w.bulan')->orderBy('kunci')->get()->all();
     }
 
-    private function silang(array $filter): array
+    private function silang(array $filter, bool $pakaiDice = false): array
     {
         // Heatmap bidang x wilayah: hanya kena slice kuartal, sel yang sedang di-dice ditandai di view.
-        $baris = $this->fakta('fakta_lamaran', $filter, false)
+        $baris = $this->fakta('fakta_lamaran', $filter, $pakaiDice)
             ->selectRaw('l.bidang, k.wilayah, SUM(f.jumlah_lamaran) AS n')
             ->groupBy('l.bidang', 'k.wilayah')->get();
 

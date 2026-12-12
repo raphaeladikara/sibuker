@@ -167,4 +167,16 @@ class AnalitikTest extends TestCase
         $dice = collect($this->get('/admin/analitik?kuartal=Q2&wilayah=Remote&bidang=Data%20Analyst')->viewData('perlu'))->pluck('judul');
         $this->assertContains('Python, SQL dan Visualisasi Data paling banyak diminta', $dice);
     }
+
+    public function test_temuan_kenaikan_ikut_filter_wilayah_dan_bidang(): void
+    {
+        $this->actingAs($this->admin());
+        $naik = fn (string $q) => collect($this->get("/admin/analitik?$q")->assertOk()->viewData('perlu'))
+            ->pluck('judul')->filter(fn ($j) => str_contains($j, ' naik'))->values()->all();
+
+        $this->assertSame(['Data Analyst (Surabaya) naik paling cepat'], $naik('kuartal=Q2&wilayah=Surabaya'));
+        $this->assertSame(['Data Analyst (Surabaya) naik'], $naik('kuartal=Q2&wilayah=Surabaya&bidang=Data%20Analyst'));
+        // Q3 ke Q4 turun dari 27 ke 0, jadi tidak ada temuan kenaikan.
+        $this->assertSame([], $naik('wilayah=Surabaya&bidang=Data%20Analyst'));
+    }
 }
