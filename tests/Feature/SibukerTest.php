@@ -267,4 +267,25 @@ class SibukerTest extends TestCase
 
         $this->assertSame(count($kasus), $gagal, 'setiap kombinasi kolom yang tidak konsisten harus ditolak database');
     }
+
+    public function test_keputusan_akhir_tidak_bisa_diubah(): void
+    {
+        // Lamaran yang sudah diterima tidak bisa dimundurkan (fakta_lamaran = accumulating snapshot).
+        Lamaran::whereKey(1)->update(['status' => 'diterima']);
+        $this->actingAs($this->akun('hr@nusantaradata.test'))
+            ->patch('/perusahaan/pelamar/1/status', ['status' => 'diproses'])->assertSessionHas('error');
+        $this->assertSame('diterima', Lamaran::find(1)->status);
+
+        // Bobot syarat dibatasi 0,5 sampai 10.
+        $jumlah = DB::table('syarat_keahlian')->count();
+        $this->post('/perusahaan/lowongan/1/syarat', ['keahlian_id' => 8, 'sifat' => 'wajib', 'bobot' => 999])->assertSessionHasErrors('bobot');
+        $this->assertSame($jumlah, DB::table('syarat_keahlian')->count());
+
+        // Sertifikat yang sudah diputuskan tidak bisa diputus ulang (grain fakta_verifikasi = satu keputusan final).
+        $this->actingAs($this->akun('hendra@lsp-inf.test'));
+        $this->post('/verifikator/periksa/2', ['keputusan' => 'disetujui', 'klaim_keahlian_id' => [3]])->assertRedirect();
+        $verifikasi = DB::table('verifikasi')->count();
+        $this->post('/verifikator/periksa/2', ['keputusan' => 'ditolak', 'catatan' => 'ubah keputusan'])->assertSessionHas('error');
+        $this->assertSame($verifikasi, DB::table('verifikasi')->count());
+    }
 }

@@ -34,6 +34,13 @@ class PemeriksaanController extends Controller
     {
         [$bukti, $verifikator, $pencari] = $this->siapkan($bukti);
 
+        // Satu sertifikat hanya punya satu keputusan akhir (grain fakta_verifikasi). Sertifikat yang sudah
+        // disetujui atau ditolak baru bisa diperiksa lagi kalau pemiliknya mengganti berkasnya.
+        if (! $bukti->perluDiperiksa()) {
+            return redirect()->route('verifikator.pemilik.show', $bukti->pengguna_id)
+                ->with('error', 'Sertifikat ini sudah ' . $bukti->status_terakhir . '. Keputusannya tidak bisa diubah.');
+        }
+
         $data = $request->validate([
             'keputusan' => ['required', Rule::in(['disetujui', 'ditolak', 'menunggu'])],
             'klaim_keahlian_id' => ['array'],

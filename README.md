@@ -23,7 +23,8 @@ juga mengimpor `sibuker_dw` dari dump kalau database itu belum ada. Portnya beda
 keduanya bisa dijalankan bersamaan.
 
 Kalau port 3306 sedang dipakai MySQL XAMPP (misalnya untuk Pentaho), skrip berhenti dengan
-pesan karena SIBUKER butuh MySQL 8.4, bukan MariaDB. Matikan MySQL XAMPP, atau jalankan
+pesan, karena database `sibuker_pt` dan `sibuker_dw` yang dibaca aplikasi ada di MySQL Laragon,
+bukan di MariaDB XAMPP. Matikan MySQL XAMPP, atau jalankan
 MySQL Laragon di port lain dari jendela cmd yang sama:
 
 ```bat
@@ -69,8 +70,8 @@ Data demo fiktif. Seeder juga membuat PDF sertifikat contoh di `storage/app/priv
 |---|---|
 | Migration (satu file per modul + view) | `database/migrations` |
 | Skema fisik lengkap dalam satu berkas SQL | `database/SIBUKER_PT.sql` |
-| Uji kelayakan basis data | `database/uji_kelayakan.php` |
-| Benchmark query pada data volume besar | `database/benchmark` |
+| Pengisi data operasional Juli sampai November | `database/sinkron/muat_data_operasional.php` |
+| Dump data warehouse untuk dashboard | `database/dw/sibuker_dw.sql` |
 | Model Eloquent, satu per tabel | `app/Models` |
 | Skor kecocokan | `app/Support/Kecocokan.php` |
 | Middleware peran (`peran:pencari`, dst.) | `app/Http/Middleware/CekPeran.php` |
@@ -112,10 +113,21 @@ dipakai `start-dashboard.bat` untuk mengisi `sibuker_dw` di laptop yang belum me
 aplikasi -> sibuker_pt -> job ETL Pentaho -> sibuker_dw -> halaman Analitik
 ```
 
-Job Pentaho (`UAS/04_pentaho/job_etl_sibuker.kjb`) membaca langsung dari `sibuker_pt`, database
+Job Pentaho (`job_etl_sibuker.kjb`, disimpan di folder UAS bersama laporan, bukan di repositori ini) membaca langsung dari `sibuker_pt`, database
 yang sama dengan yang dipakai aplikasi. Job dijalankan per periode dengan parameter `TGL_AWAL` dan
 `TGL_AKHIR`; dimensi diisi lebih dulu, lalu tiga tabel fakta. Tabel "Sinkron dengan data warehouse"
 di Ringkasan sistem menunjukkan kuartal mana yang belum di-ETL.
+
+Lowongan berkode `RIW-` dibuat `RiwayatLamaranDemoSeeder` hanya untuk halaman Performa pelamar.
+Table input ETL mengecualikannya (`kode NOT LIKE 'RIW-%'`), jadi data demo ini tidak ikut ke warehouse.
+
+### Keputusan akhir dijaga aplikasi
+
+Supaya data sumber cocok dengan desain warehouse, tiga hal ditolak aplikasi:
+
+- status lamaran yang sudah Diterima atau Ditolak tidak bisa diubah lagi (`fakta_lamaran` adalah accumulating snapshot);
+- sertifikat yang sudah disetujui atau ditolak tidak bisa diputus ulang, kecuali berkasnya diganti (grain `fakta_verifikasi` adalah satu keputusan final);
+- bobot syarat keahlian dibatasi 0,5 sampai 10.
 
 ## Test
 
@@ -124,28 +136,4 @@ constraint, dan trigger yang tidak didukung SQLite.
 
 ```bash
 php artisan test
-```
-
-## Uji kelayakan basis data
-
-Memeriksa struktur skema, integritas referensial, penegakan seluruh constraint dan
-trigger, konsistensi data, pemakaian indeks, dan bentuk normal. Pengujian yang menulis
-dibungkus transaksi dan dibatalkan kembali, jadi aman dijalankan pada database berisi.
-
-```bash
-php database/uji_kelayakan.php
-```
-
-## Benchmark
-
-Mengukur pengaruh indeks dan bentuk view pada volume data besar (25.000 lowongan,
-75.000 lamaran, 45.000 verifikasi). Buat database `sibuker_pt_bench` lebih dulu, jalankan
-migration ke sana, lalu:
-
-```bash
-php database/benchmark/isi_data_uji.php
-```
-
-```bash
-php database/benchmark/ukur_query.php baru
 ```

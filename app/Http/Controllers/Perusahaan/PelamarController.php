@@ -66,6 +66,12 @@ class PelamarController extends Controller
             return back()->with('error', 'Pelamar sudah menarik lamaran ini.');
         }
 
+        // Diterima dan ditolak adalah keputusan akhir. Status yang sudah final tidak boleh dimundurkan,
+        // supaya riwayat lamaran (dan fakta_lamaran di warehouse) tidak berubah setelah diputuskan.
+        if (in_array($lamaran->status, ['diterima', 'ditolak'], true)) {
+            return back()->with('error', 'Lamaran ini sudah ' . Format::label($lamaran->status) . ', statusnya tidak bisa diubah lagi.');
+        }
+
         $data = $request->validate([
             'status' => ['required', Rule::in(array_diff(Format::STATUS_LAMARAN, ['ditarik']))],
         ]);

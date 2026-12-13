@@ -78,7 +78,7 @@
                     </div>
                     <div class="field">
                         <label class="label" for="bobot">Bobot</label>
-                        <input id="bobot" type="number" name="bobot" step="0.5" min="0" max="999" value="{{ old('bobot', 1) }}" class="input">
+                        <input id="bobot" type="number" name="bobot" step="0.5" min="0.5" max="10" value="{{ old('bobot', 1) }}" class="input">
                     </div>
                 </div>
                 <div class="row-between" style="margin-top:14px;flex-wrap:wrap">

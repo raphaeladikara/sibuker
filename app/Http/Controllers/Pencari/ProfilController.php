@@ -30,14 +30,14 @@ class ProfilController extends Controller
             'foto_profil' => ['nullable', 'image', 'max:1024'],
             'headline' => ['nullable', 'string', 'max:200'],
             'lokasi' => ['nullable', 'string', 'max:150'],
-            'tanggal_lahir' => ['nullable', 'date', 'before:today'],
+            'tanggal_lahir' => ['nullable', 'date', 'after:1900-01-01', 'before:today'],
             'ringkasan' => ['nullable', 'string', 'max:2000'],
         ], [], ['foto_profil' => 'foto profil', 'tanggal_lahir' => 'tanggal lahir']);
 
         $pengguna = $request->user();
 
         DB::transaction(function () use ($request, $pengguna, $data) {
-            $akun = ['nama' => $data['nama'], 'nomor_telepon' => $data['nomor_telepon']];
+            $akun = ['nama' => $data['nama'], 'nomor_telepon' => $data['nomor_telepon'] ?? null];
 
             if ($request->hasFile('foto_profil')) {
                 if ($pengguna->foto_profil) {
@@ -48,10 +48,10 @@ class ProfilController extends Controller
 
             $pengguna->update($akun);
             $this->pencari()->update([
-                'headline' => $data['headline'],
-                'lokasi' => $data['lokasi'],
-                'tanggal_lahir' => $data['tanggal_lahir'],
-                'ringkasan' => $data['ringkasan'],
+                'headline' => $data['headline'] ?? null,
+                'lokasi' => $data['lokasi'] ?? null,
+                'tanggal_lahir' => $data['tanggal_lahir'] ?? null,
+                'ringkasan' => $data['ringkasan'] ?? null,
             ]);
         });
 

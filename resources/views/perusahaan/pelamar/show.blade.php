@@ -13,7 +13,7 @@
             <p class="sub">{{ $profil->headline ?: 'Tanpa headline' }} &middot; melamar {{ $lamaran->lowongan->posisi }} pada {{ Format::tanggal($lamaran->dilamar_pada) }}</p>
         </div>
     </div>
-    @if ($lamaran->status !== 'ditarik')
+    @if (! in_array($lamaran->status, ['ditarik', 'diterima', 'ditolak'], true))
         <form action="{{ route('perusahaan.pelamar.status', $lamaran) }}" method="POST" class="page-actions">
             @csrf @method('PATCH')
             <label class="sr-only" for="status">Status lamaran</label>
@@ -29,6 +29,8 @@
 
 @if ($lamaran->status === 'ditarik')
     <div class="flash info"><i class="bi bi-info-circle"></i><div>Pelamar sudah menarik lamaran ini, jadi status dan tahapnya tidak bisa diubah lagi.</div></div>
+@elseif (in_array($lamaran->status, ['diterima', 'ditolak'], true))
+    <div class="flash info"><i class="bi bi-info-circle"></i><div>Lamaran ini sudah {{ Format::label($lamaran->status) }}. Keputusan akhir tidak bisa diubah lagi.</div></div>
 @endif
 
 <div class="cols cols-left">

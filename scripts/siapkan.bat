@@ -36,7 +36,7 @@ echo [ERROR] MySQL tidak mau menyala. Coba buka Laragon lalu klik Start All.
 exit /b 1
 
 :mysql_siap
-rem MariaDB XAMPP juga menjawab ping di port 3306, padahal skema SIBUKER butuh MySQL 8.4.
+rem MariaDB XAMPP juga menjawab ping di port 3306, padahal sibuker_pt dan sibuker_dw yang dibaca aplikasi ada di MySQL Laragon.
 %MYSQL% -N -e "SELECT VERSION()" | findstr /i mariadb >nul
 if errorlevel 1 goto :bukan_mariadb
 echo [ERROR] Port %MYSQL_PORT% dipakai MariaDB (MySQL XAMPP), bukan MySQL Laragon.

@@ -28,7 +28,7 @@ class SyaratController extends Controller
             ],
             'level_minimum' => ['nullable', Rule::in(array_keys(Format::LEVEL))],
             'sifat' => ['required', Rule::in(['wajib', 'opsional'])],
-            'bobot' => ['required', 'numeric', 'min:0', 'max:999.99'],
+            'bobot' => ['required', 'numeric', 'min:0.5', 'max:10'],
         ], ['keahlian_id.unique' => 'Keahlian ini sudah jadi syarat lowongan.'], ['keahlian_id' => 'keahlian', 'level_minimum' => 'level minimum']);
 
         $lowongan->syarat()->create($data + ['wajib_terverifikasi' => $request->boolean('wajib_terverifikasi')]);

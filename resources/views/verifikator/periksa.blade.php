@@ -38,6 +38,9 @@
         @endif
     </div>
 
+    @if (! $bukti->perluDiperiksa())
+    <div class="flash info"><i class="bi bi-info-circle"></i><div>Sertifikat ini sudah {{ $bukti->status_terakhir }}. Keputusan akhir tidak bisa diubah, kecuali pemiliknya mengunggah ulang berkasnya.</div></div>
+    @else
     <form action="{{ route('verifikator.periksa.store', $bukti->id) }}" method="POST" class="panel" id="form-periksa">
         @csrf
         <div class="panel-head"><h2>Keputusan</h2></div>
@@ -85,5 +88,6 @@
             <button class="btn btn-primary btn-block">Simpan keputusan</button>
         </div>
     </form>
+    @endif
 </div>
 @endsection
