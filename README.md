@@ -72,6 +72,8 @@ Data demo fiktif. Seeder juga membuat PDF sertifikat contoh di `storage/app/priv
 | Skema fisik lengkap dalam satu berkas SQL | `database/SIBUKER_PT.sql` |
 | Pengisi data operasional Juli sampai November | `database/sinkron/muat_data_operasional.php` |
 | Dump data warehouse untuk dashboard | `database/dw/sibuker_dw.sql` |
+| Job dan transformasi ETL Pentaho | `database/dw/pentaho/` |
+| Penjelasan ETL (PDF) | `docs/penjelasan-etl-pentaho.pdf` |
 | Model Eloquent, satu per tabel | `app/Models` |
 | Skor kecocokan | `app/Support/Kecocokan.php` |
 | Middleware peran (`peran:pencari`, dst.) | `app/Http/Middleware/CekPeran.php` |
@@ -113,10 +115,27 @@ dipakai `start-dashboard.bat` untuk mengisi `sibuker_dw` di laptop yang belum me
 aplikasi -> sibuker_pt -> job ETL Pentaho -> sibuker_dw -> halaman Analitik
 ```
 
-Job Pentaho (`job_etl_sibuker.kjb`, disimpan di folder UAS bersama laporan, bukan di repositori ini) membaca langsung dari `sibuker_pt`, database
-yang sama dengan yang dipakai aplikasi. Job dijalankan per periode dengan parameter `TGL_AWAL` dan
-`TGL_AKHIR`; dimensi diisi lebih dulu, lalu tiga tabel fakta. Tabel "Sinkron dengan data warehouse"
-di Ringkasan sistem menunjukkan kuartal mana yang belum di-ETL.
+Job Pentaho ada di `database/dw/pentaho/`: `job_etl_sibuker.kjb` dan 11 transformasi `trf_*.ktr`
+(8 dimensi, 3 fakta). Job hanya mengatur urutan; setiap kotaknya menjalankan satu file `.ktr`, dan
+transformasi itulah yang membaca `sibuker_pt` lalu menulis satu tabel di `sibuker_dw`. Job dijalankan
+per periode dengan parameter `TGL_AWAL` dan `TGL_AKHIR`; dimensi diisi lebih dulu, lalu tiga tabel
+fakta. Penjelasan lengkap per step, dengan tangkapan layar Spoon dan contoh data sebelum dan sesudah
+ETL, ada di [`docs/penjelasan-etl-pentaho.pdf`](docs/penjelasan-etl-pentaho.pdf).
+
+Warehouse tidak diperbarui otomatis. Ada tiga cara menjalankan job yang sama:
+
+| Cara | Keterangan |
+|---|---|
+| Tombol **Jalankan ETL** di Ringkasan sistem (admin) | memanggil Kitchen untuk periode sesudah batch terakhir sampai hari ini, lalu menampilkan jumlah baris fakta baru (sekitar 10 detik) |
+| Spoon | buka `job_etl_sibuker.kjb`, Run, isi `TGL_AWAL`/`TGL_AKHIR` |
+| Kitchen | `Kitchen.bat /file:database\dw\pentaho\job_etl_sibuker.kjb "/param:TGL_AWAL=2026-12-01" "/param:TGL_AKHIR=2026-12-16"` |
+
+Tombol butuh Pentaho Data Integration 5.0.1 dan JDK 8; lokasinya diatur `PENTAHO_KITCHEN` dan
+`PENTAHO_JAVA_HOME` di `.env` (default `C:\pentaho\data-integration\Kitchen.bat` dan `C:\dev\jdk-8`).
+Kalau salah satunya tidak ada, tombol nonaktif dan alasannya ditampilkan. Tanggal akhir batch dari
+tombol disimpan di `storage/app/private/etl_terakhir.txt` dan log Kitchen di `storage/app/private/etl/`;
+`start-dashboard.bat muat-ulang` menghapus catatan itu karena isi warehouse kembali ke dump. Tabel
+"Sinkron dengan data warehouse" di Ringkasan sistem menunjukkan kuartal mana yang belum di-ETL.
 
 Lowongan berkode `RIW-` dibuat `RiwayatLamaranDemoSeeder` hanya untuk halaman Performa pelamar.
 Table input ETL mengecualikannya (`kode NOT LIKE 'RIW-%'`), jadi data demo ini tidak ikut ke warehouse.
