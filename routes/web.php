@@ -102,6 +102,8 @@ Route::prefix('verifikator')->name('verifikator.')->middleware(['auth', 'peran:v
 // ---------------------------------------------------------------------
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'peran:admin'])->group(function () {
     Route::get('/dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
+    // Memicu job ETL Pentaho (Kitchen) untuk periode yang belum dimuat ke sibuker_dw.
+    Route::post('/etl', [Admin\DashboardController::class, 'jalankanEtl'])->name('etl');
     Route::get('/analitik', [Admin\AnalitikController::class, 'index'])->name('analitik');
     // Satu halaman jelajah (filter, drill-down, tabel silang) per tabel fakta sibuker_dw.
     Route::get('/analitik/lamaran', [Admin\AnalitikFaktaController::class, 'lamaran'])->name('analitik.lamaran');

@@ -38,8 +38,22 @@
                     {{ $angka($sinkron['tertunda']) }} lamaran sesudahnya baru masuk ke Analitik setelah ETL periode berikutnya dijalankan.
                 @endif
             </p>
+            <p class="small muted" style="margin:4px 0 0">
+                @if ($etl['kendala'])
+                    Tombol ETL nonaktif: {{ $etl['kendala'] }}
+                @else
+                    Periode ETL berikutnya: {{ $etl['periode']['awal']->translatedFormat('j M Y') }} s.d. {{ $etl['periode']['akhir']->translatedFormat('j M Y') }}
+                    (job_etl_sibuker.kjb lewat Kitchen).
+                @endif
+            </p>
         </div>
-        <a href="{{ route('admin.analitik') }}">Buka analitik</a>
+        <div style="display:flex; align-items:center; gap:12px; flex-shrink:0">
+            <a href="{{ route('admin.analitik') }}">Buka analitik</a>
+            <form method="POST" action="{{ route('admin.etl') }}" onsubmit="var b=this.querySelector('button'); b.disabled=true; b.textContent='Menjalankan ETL...';">
+                @csrf
+                <button type="submit" class="btn btn-primary" @disabled($etl['kendala'])>Jalankan ETL</button>
+            </form>
+        </div>
     </div>
     <div class="table-wrap">
         <table class="table">

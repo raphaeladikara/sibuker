@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Job ETL Pentaho yang dipicu dari tombol "Jalankan ETL" di Ringkasan sistem (App\Support\EtlPentaho).
+    'pentaho' => [
+        'kitchen' => env('PENTAHO_KITCHEN', 'C:\\pentaho\\data-integration\\Kitchen.bat'),
+        'java_home' => env('PENTAHO_JAVA_HOME', 'C:\\dev\\jdk-8'),
+        'job' => env('ETL_JOB', dirname(base_path()) . DIRECTORY_SEPARATOR . 'UAS' . DIRECTORY_SEPARATOR . '04_pentaho' . DIRECTORY_SEPARATOR . 'job_etl_sibuker.kjb'),
+    ],
+
 ];

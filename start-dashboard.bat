@@ -57,6 +57,8 @@ if errorlevel 1 goto :gagal
 %MYSQL% %DW_NAME% < "%DW_DUMP%"
 if errorlevel 1 goto :gagal
 if defined HASH_DUMP (>"%DW_TANDA%" echo %HASH_DUMP%)
+rem Isi DW kembali ke dump, jadi catatan batch terakhir dari tombol "Jalankan ETL" tidak berlaku lagi.
+if exist "storage\app\private\etl_terakhir.txt" del /q "storage\app\private\etl_terakhir.txt"
 echo Impor selesai.
 :dw_siap
 

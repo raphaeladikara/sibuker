@@ -8,6 +8,9 @@ use App\Models\Keahlian;
 use App\Models\Lamaran;
 use App\Models\Lowongan;
 use App\Models\Pengguna;
+use App\Support\EtlPentaho;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -43,8 +46,40 @@ class DashboardController extends Controller
 
         $penggunaBaru = Pengguna::with(['pencariKerja', 'perusahaan', 'verifikator'])->latest('dibuat_pada')->take(6)->get();
         $sinkron = $this->sinkron();
+        $etl = ['periode' => EtlPentaho::periode(), 'kendala' => EtlPentaho::kendala()];
 
-        return view('admin.dashboard', compact('ringkasan', 'peta', 'penggunaBaru', 'sinkron'));
+        return view('admin.dashboard', compact('ringkasan', 'peta', 'penggunaBaru', 'sinkron', 'etl'));
+    }
+
+    // POST /admin/etl -> jalankan job_etl_sibuker.kjb lewat Kitchen untuk periode yang belum dimuat.
+    // Sinkron (menunggu Kitchen selesai, biasanya 10-30 detik) supaya hasilnya langsung terlihat di halaman ini.
+    public function jalankanEtl(): RedirectResponse
+    {
+        if ($kendala = EtlPentaho::kendala()) {
+            return back()->with('error', "ETL tidak bisa dijalankan: $kendala");
+        }
+
+        $kunci = Cache::lock('etl-pentaho', 600);
+        if (! $kunci->get()) {
+            return back()->with('error', 'ETL sedang berjalan. Tunggu sampai selesai, lalu muat ulang halaman.');
+        }
+
+        try {
+            set_time_limit(0);
+            $h = EtlPentaho::jalankan();
+        } finally {
+            $kunci->release();
+        }
+
+        $periode = $h['awal']->translatedFormat('j M Y') . ' s.d. ' . $h['akhir']->translatedFormat('j M Y');
+        if (! $h['berhasil']) {
+            return back()->with('error', "ETL periode $periode gagal: {$h['pesan']} (log: {$h['log']})");
+        }
+
+        $ditulis = collect($h['ditulis'])->map(fn ($n, $t) => "$t +$n")->implode(', ');
+
+        return back()->with('success', "ETL periode $periode selesai dalam {$h['detik']} detik."
+            . ($ditulis ? " Baris baru di warehouse: $ditulis." : ''));
     }
 
     /**
