@@ -50,14 +50,16 @@ class DashboardController extends Controller
     /**
      * Lamaran dan verifikasi per kuartal: basis data aplikasi vs sibuker_dw.
      * Warehouse dimuat per periode oleh job ETL, jadi kuartal yang belum di-ETL hanya ada di aplikasi.
-     * Tanggal yang dipakai sama dengan ETL: lamaran.dilamar_pada dan verifikasi.diverifikasi_pada.
+     * Tanggal dan filter yang dipakai sama dengan ETL: lamaran.dilamar_pada, verifikasi.diverifikasi_pada,
+     * dan lamaran di lowongan demo berkode RIW- tidak dihitung karena ETL juga tidak memuatnya.
      */
     private function sinkron(): ?array
     {
         $tahun = (int) (DB::table('lamaran')->max(DB::raw('YEAR(dilamar_pada)')) ?? date('Y'));
 
-        $lamaran = DB::table('lamaran')->whereYear('dilamar_pada', $tahun)
-            ->selectRaw('QUARTER(dilamar_pada) AS q, COUNT(*) AS n')->groupBy('q')->pluck('n', 'q');
+        $lamaran = DB::table('lamaran as la')->join('lowongan as lo', 'lo.id', '=', 'la.lowongan_id')
+            ->where('lo.kode', 'not like', 'RIW-%')->whereYear('la.dilamar_pada', $tahun)
+            ->selectRaw('QUARTER(la.dilamar_pada) AS q, COUNT(*) AS n')->groupBy('q')->pluck('n', 'q');
         $verifikasi = DB::table('verifikasi')->where('keputusan', '<>', 'menunggu')->whereYear('diverifikasi_pada', $tahun)
             ->selectRaw('QUARTER(diverifikasi_pada) AS q, COUNT(*) AS n')->groupBy('q')->pluck('n', 'q');
 
