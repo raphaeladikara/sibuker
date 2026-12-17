@@ -75,7 +75,7 @@
 @endif
 
 {{-- KPI --}}
-<section class="grid k4" aria-label="Ringkasan KPI">
+<section class="grid k4 kpi-baris" aria-label="Ringkasan KPI">
     @php $p = $kpiSebelum ? $pil($kpi['lamaran'], $kpiSebelum['lamaran']) : null; $maksBulan = max(1, collect($bulanan)->max('n')); @endphp
     <div class="card kpi">
         <div class="kpi-h"><span>Lamaran masuk</span></div>

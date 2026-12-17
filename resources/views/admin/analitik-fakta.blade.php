@@ -95,7 +95,7 @@
 @endif
 
 {{-- KPI --}}
-<section class="grid {{ count($kubus['kpi']) === 3 ? 'k3' : 'k4' }}" aria-label="Ringkasan {{ $judul }}">
+<section class="grid {{ count($kubus['kpi']) === 3 ? 'k3' : 'k4' }} kpi-baris" aria-label="Ringkasan {{ $judul }}">
     @php $deret = array_slice($tren, -12); @endphp
     @foreach ($kubus['kpi'] as $kp)
         @php

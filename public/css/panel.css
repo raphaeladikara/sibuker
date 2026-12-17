@@ -325,19 +325,28 @@ tr.pohon.baru > * { animation: muncul .22s var(--ease); }
 .kosong-sel { color: var(--faint); box-shadow: none; }
 .batang.rapat .kolom .track { width: min(14px, 70%); }
 
+/* Lebar kartu KPI mengikuti isinya: kartu berjudul atau bergrafik panjang lebih lebar, kartu persen lebih sempit. */
+@media (min-width: 1181px) {
+    .kpi-baris { display: flex; }
+    .kpi-baris .kpi { flex: 1 1 auto; }
+    .kpi-baris .kpi:has(.meter) { flex-grow: .3; }
+    .kpi-h { white-space: nowrap; }
+}
+@media (min-width: 1181px) and (max-width: 1439px) {
+    .kpi-baris { gap: 16px; }
+    .kpi-baris .kpi { padding: 18px 16px; }
+}
 /* Layar lebar: judul KPI memakai lebar kartu penuh, grafik kecil di kanan angka. */
-@media (min-width: 1500px) {
-    .kpi { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; grid-template-areas: "h h" "v f"; column-gap: 16px; }
+@media (min-width: 1440px) {
+    .kpi { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; grid-template-areas: "h h" "v f"; column-gap: 16px; }
     .kpi-h { grid-area: h; }
+    .kpi:has(.tren) .kpi-h { padding-right: 76px; }
     .kpi-v { grid-area: v; align-self: end; min-height: 40px; }
     .kpi-v .tren { position: absolute; top: 18px; right: 20px; line-height: 21px; }
-    .kpi-f { grid-area: f; align-self: end; margin: 0; padding: 0; min-height: 40px; }
-    .kpi-f .meter { width: 120px; }
+    .kpi-f { grid-area: f; align-self: end; justify-content: flex-end; margin: 0; padding: 0; min-height: 40px; }
+    .kpi-f .meter { flex: 1; width: auto; min-width: 64px; }
     .kpi-f .mini { height: 40px; gap: 3px; }
     .kpi-f .mini i { width: 6px; }
-}
-@media (min-width: 1181px) and (max-width: 1499px) {
-    .kpi-h { font-size: 13px; }
 }
 @media (max-width: 1180px) {
     .k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
