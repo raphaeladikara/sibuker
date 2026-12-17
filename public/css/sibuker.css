@@ -708,7 +708,6 @@ h1, h2, h3, h4, .brand, .footer-brand { font-family: "Plus Jakarta Sans", system
 .kpi-grid dt .bi { color: var(--indigo); margin-right: 4px; }
 .kpi-grid dd { margin: 0; font: 700 32px/1.1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .kpi-grid dd small { font-size: 14px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
-.gpanel-bawah { margin-top: 28px; }
 .gbar { display: grid; grid-template-columns: 78px minmax(0, 1fr) 72px; align-items: center; gap: 12px; min-height: 34px; }
 .gbar > b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gbar > b small { font-weight: 400; color: var(--ink-3); margin-left: 4px; }

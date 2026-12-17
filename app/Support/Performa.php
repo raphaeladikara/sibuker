@@ -120,35 +120,6 @@ class Performa
             self::ikatan($pencariId, $sejak));
     }
 
-    /**
-     * Lima keahlian yang paling sering diminta lowongan yang pernah dilamar, tetapi belum
-     * dicantumkan atau belum terverifikasi. klaim_keahlian ikut dibaca karena klaim yang
-     * dinonaktifkan tidak muncul di v_status_keahlian dan tidak boleh ditambah dua kali.
-     */
-    public static function kesenjangan(int $pencariId, ?CarbonInterface $sejak = null): array
-    {
-        return DB::select('
-            SELECT
-                k.id AS keahlian_id,
-                k.nama,
-                kk.id AS klaim_id,
-                kk.aktif AS klaim_aktif,
-                COUNT(*) AS diminta
-            FROM lamaran l
-            JOIN syarat_keahlian s ON s.lowongan_id = l.lowongan_id
-            JOIN keahlian k ON k.id = s.keahlian_id AND k.aktif = TRUE
-            LEFT JOIN v_status_keahlian v
-                   ON v.pencari_kerja_id = l.pencari_kerja_id AND v.keahlian_id = k.id
-            LEFT JOIN klaim_keahlian kk
-                   ON kk.pencari_kerja_id = l.pencari_kerja_id AND kk.keahlian_id = k.id
-            WHERE l.pencari_kerja_id = ? AND l.status <> \'ditarik\'
-              AND (v.klaim_keahlian_id IS NULL OR v.terverifikasi = FALSE)' . self::syaratWaktu($sejak) . '
-            GROUP BY k.id, k.nama, kk.id, kk.aktif
-            ORDER BY diminta DESC, k.nama
-            LIMIT 5',
-            self::ikatan($pencariId, $sejak));
-    }
-
     private static function syaratWaktu(?CarbonInterface $sejak): string
     {
         return $sejak ? ' AND l.dilamar_pada >= ?' : '';

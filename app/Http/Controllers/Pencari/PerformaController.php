@@ -12,7 +12,7 @@ class PerformaController extends Controller
     use AksesProfil;
 
     // GET /pencari/performa?rentang=6bulan|semua
-    // baca: lamaran, tahap_seleksi, syarat_keahlian, keahlian, klaim_keahlian, v_status_keahlian
+    // baca: lamaran, tahap_seleksi
     public function index(Request $request)
     {
         $id = $this->pencari()->id;
@@ -31,7 +31,6 @@ class PerformaController extends Controller
             'tren' => Performa::tren($id, $sejak),
             'skor' => collect(Performa::skor($id, $sejak))->keyBy('kelompok'),
             'tahap' => Performa::tahap($id, $sejak),
-            'kesenjangan' => Performa::kesenjangan($id, $sejak),
         ]);
     }
 }

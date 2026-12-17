@@ -140,32 +140,5 @@
             @endif
         </section>
     </div>
-
-    {{-- E. Kesenjangan keahlian --}}
-    <section class="panel gpanel-bawah">
-        <div class="panel-head"><h2>Keahlian yang perlu kamu lengkapi</h2></div>
-        @if (empty($kesenjangan))
-            <div class="panel-body muted">Semua keahlian yang diminta lowongan lamaranmu sudah terverifikasi.</div>
-        @else
-            <ul class="list">
-                @foreach ($kesenjangan as $g)
-                    @php
-                        [$ket, $tujuan, $tombol] = match (true) {
-                            $g->klaim_id === null => ['belum dicantumkan di profil', route('pencari.keahlian.create'), 'Tambah keahlian'],
-                            ! $g->klaim_aktif => ['dinonaktifkan di profil', route('pencari.keahlian.edit', $g->klaim_id), 'Aktifkan'],
-                            default => ['belum terverifikasi', route('pencari.sertifikat.create'), 'Unggah sertifikat'],
-                        };
-                    @endphp
-                    <li>
-                        <div class="isi">
-                            <div class="judul">{{ $g->nama }}</div>
-                            <div class="ket">Diminta {{ $g->diminta }} lowongan yang kamu lamar · {{ $ket }}</div>
-                        </div>
-                        <a href="{{ $tujuan }}" class="btn btn-line btn-sm">{{ $tombol }}</a>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
-    </section>
 @endif
 @endsection
