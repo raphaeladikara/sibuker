@@ -37,22 +37,18 @@
         <div>
             <dt><i class="bi bi-send" aria-hidden="true"></i> Total lamaran</dt>
             <dd>{{ $angka($kpi->total) }}</dd>
-            <dd class="ket">{{ $kpi->ditarik ? 'termasuk ' . $kpi->ditarik . ' yang ditarik' : 'tidak ada yang ditarik' }}</dd>
         </div>
         <div>
             <dt><i class="bi bi-reply" aria-hidden="true"></i> Tingkat respons</dt>
             <dd>{{ $persen($kpi->tingkat_respons) }}</dd>
-            <dd class="ket">{{ $kpi->direspons }} dari {{ $kpi->penyebut }} lamaran direspons</dd>
         </div>
         <div>
             <dt><i class="bi bi-person-check" aria-hidden="true"></i> Tingkat diterima</dt>
             <dd>{{ $persen($kpi->tingkat_diterima) }}</dd>
-            <dd class="ket">{{ $kpi->diterima }} dari {{ $kpi->penyebut }} lamaran diterima</dd>
         </div>
         <div>
             <dt><i class="bi bi-hourglass-split" aria-hidden="true"></i> Rata-rata waktu sampai status berubah</dt>
             <dd>{{ $angka($kpi->rata_hari, 1) }}@if ($kpi->rata_hari !== null) <small>hari</small>@endif</dd>
-            <dd class="ket">dari melamar sampai perubahan status terakhir</dd>
         </div>
     </dl>
 
@@ -68,7 +64,6 @@
                         <b>{{ $n }} <small>{{ $persen($bagi($n, $funnel['Dikirim'])) }}</small></b>
                     </div>
                 @endforeach
-                <p class="muted small gcatatan">Persentase dihitung dari lamaran yang dikirim.</p>
             </div>
         </section>
 

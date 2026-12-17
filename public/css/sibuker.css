@@ -708,7 +708,6 @@ h1, h2, h3, h4, .brand, .footer-brand { font-family: "Plus Jakarta Sans", system
 .kpi-grid dt .bi { color: var(--indigo); margin-right: 4px; }
 .kpi-grid dd { margin: 0; font: 700 32px/1.1 "Plus Jakarta Sans", system-ui, sans-serif; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .kpi-grid dd small { font-size: 14px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
-.kpi-grid dd.ket { margin-top: auto; font: 400 12.5px/1.45 "DM Sans", system-ui, sans-serif; letter-spacing: 0; color: var(--ink-3); }
 .gpanel-bawah { margin-top: 28px; }
 .gbar { display: grid; grid-template-columns: 78px minmax(0, 1fr) 72px; align-items: center; gap: 12px; min-height: 34px; }
 .gbar > b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -718,7 +717,6 @@ h1, h2, h3, h4, .brand, .footer-brand { font-family: "Plus Jakarta Sans", system
 .gtumpuk > i + i { border-left: 2px solid var(--surface); }
 .gtumpuk > i.c-tolak { background: var(--rose); }
 .gtumpuk > i.c-jalan { background: #b7d0ea; color: var(--ink); }
-.gcatatan { margin-top: 10px; }
 .glegenda { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-3); }
 .glegenda > span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; background: var(--indigo); }
 .glegenda > span.c-tolak::before { background: var(--rose); }
